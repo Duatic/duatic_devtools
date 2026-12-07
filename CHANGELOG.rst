@@ -2,6 +2,12 @@
 Changelog
 ^^^^^^^^^
 
+3.0.0 (2026-12-07)
+------------------
+* feat!: Centralize duatic hooks (#50)
+* feat: xacro pre-commit hooks (#51)
+* fix: Remove 'fpr' codespell arg (#57)
+
 2.0.1 (2026-11-27)
 ------------------
 * fix(workspace): keep each build's output where the Docker daemon can reach it (#55)
