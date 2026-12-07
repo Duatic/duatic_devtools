@@ -133,7 +133,7 @@ Expire-Date: 0
 %commit
 EOF
 fi
-KEYID="$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')"
+KEYID="$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')"  # codespell:ignore fpr
 [ -n "$KEYID" ] || { echo "FATAL: no signing key" >&2; exit 1; }
 
 # Required wherever robots trust the archive: signing with the wrong key produces an archive they

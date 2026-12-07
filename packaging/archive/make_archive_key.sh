@@ -62,20 +62,20 @@ mkdir -p "$GNUPGHOME"; chmod 700 "$GNUPGHOME"
 
 echo "--- primary key, certification only"
 gpg "${GPG_ARGS[@]}" --quick-generate-key "$UID_NAME <$UID_EMAIL>" rsa4096 cert "$PRIMARY_EXPIRY"
-FPR="$(gpg --list-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')"
-[ -n "$FPR" ] || { echo "FATAL: no key generated" >&2; exit 1; }
+FINGERPRINT="$(gpg --list-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')"  # codespell:ignore fpr
+[ -n "$FINGERPRINT" ] || { echo "FATAL: no key generated" >&2; exit 1; }
 
 echo "--- signing subkey"
-gpg "${GPG_ARGS[@]}" --quick-add-key "$FPR" rsa4096 sign "$SUBKEY_EXPIRY"
+gpg "${GPG_ARGS[@]}" --quick-add-key "$FINGERPRINT" rsa4096 sign "$SUBKEY_EXPIRY"
 
 echo "--- exporting"
 # gpg writes a revocation certificate at creation. Move it out: it belongs apart from the key, and
 # it is the only way to withdraw trust without reaching every robot.
-cp "$GNUPGHOME/openpgp-revocs.d/$FPR.rev" "$OUT/revoke.asc"
+cp "$GNUPGHOME/openpgp-revocs.d/$FINGERPRINT.rev" "$OUT/revoke.asc"
 # Binary, which is the form apt's Signed-By expects.
-gpg --export "$FPR" > "$OUT/duatic-archive.gpg"
+gpg --export "$FINGERPRINT" > "$OUT/duatic-archive.gpg"
 # The subkey alone. The primary stays here and goes to cold storage.
-gpg "${GPG_ARGS[@]}" --export-secret-subkeys "$FPR" > "$OUT/signing-subkey.gpg"
+gpg "${GPG_ARGS[@]}" --export-secret-subkeys "$FINGERPRINT" > "$OUT/signing-subkey.gpg"
 
 for f in duatic-archive.gpg signing-subkey.gpg revoke.asc; do
     [ -s "$OUT/$f" ] || { echo "FATAL: $f is empty" >&2; exit 1; }
@@ -84,15 +84,15 @@ done
 # An export that cannot be imported is worth discovering now rather than during an incident.
 probe="$(mktemp -d)"
 GNUPGHOME="$probe" gpg --import "$OUT/duatic-archive.gpg" >/dev/null 2>&1
-GNUPGHOME="$probe" gpg --list-keys --with-colons | grep -q "$FPR" || {
-    echo "FATAL: exported keyring does not contain $FPR" >&2; rm -r "$probe"; exit 1; }
+GNUPGHOME="$probe" gpg --list-keys --with-colons | grep -q "$FINGERPRINT" || {
+    echo "FATAL: exported keyring does not contain $FINGERPRINT" >&2; rm -r "$probe"; exit 1; }
 rm -r "$probe"
 
 chmod -R go-rwx "$OUT"
 
 cat <<TXT
 
-  fingerprint  $FPR
+  fingerprint  $FINGERPRINT
 
   $OUT/
     gnupg/               the primary key. Back up encrypted, two locations, then take it offline.
@@ -102,7 +102,7 @@ cat <<TXT
 
   On the publish host:
     gpg --homedir <archive>/gnupg --import signing-subkey.gpg
-    export EXPECTED_KEY_FPR=$FPR
+    export EXPECTED_KEY_FPR=$FINGERPRINT
 
   Both expiries are real deadlines: an expired key fails apt on every robot exactly as a lost one
   does. Put the subkey renewal on a calendar, or reissue with PRIMARY_EXPIRY=never.
