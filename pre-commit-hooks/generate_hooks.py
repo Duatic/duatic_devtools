@@ -146,16 +146,40 @@ def remote_hook(hook: Hook, repo: str, rev: str, store: Store) -> Hook:
     return out
 
 
-def local_hook(hook: Hook, scripts: set[str]) -> Hook:
+def source_tree_command(entry: str) -> tuple[str, list[str]] | None:
+    """Module and arguments of a hook entry that runs from the source tree.
+
+    Our own hooks run as ``env PYTHONPATH=<dir> python -m <module> <args>``.
+
+    :param entry: ``entry`` of the hook
+    :returns: the module and the arguments, or None for any other entry
+    """
+    words = shlex.split(entry)
+    if len(words) < 5 or words[0] != "env" or not words[1].startswith("PYTHONPATH="):
+        return None
+    if words[2] not in ("python", "python3") or words[3] != "-m":
+        return None
+    return words[4], words[5:]
+
+
+def local_hook(hook: Hook, scripts: dict[str, str]) -> Hook:
     """Local hooks are exported as they are; our own console scripts become python hooks.
 
     :param hook: the hook as configured in .pre-commit-config.yaml
-    :param scripts: names of the console scripts that this repository installs
+    :param scripts: console scripts that this repository installs, as ``name: "module:function"``
     :returns: the hook as it is written to .pre-commit-hooks.yaml
     """
     out: Hook = dict(hook)
 
-    if shlex.split(out["entry"])[0] in scripts:
+    if command := source_tree_command(out["entry"]):
+        # Runs from the source tree: export its script
+        module, args = command
+        name = next(n for n, target in scripts.items() if target.split(":")[0] == module)
+        out["entry"] = shlex.join([name, *args])
+        out["language"] = "python"
+        out.pop("additional_dependencies", None)  # Installing this repo provides the dependencies
+    elif shlex.split(out["entry"])[0] in scripts:
+        # Runs from the installed console script
         out["language"] = "python"
     return out
 
@@ -170,7 +194,7 @@ def build_manifest() -> list[Hook]:
 
     # Console scripts that this repository installs (the entries of our own hooks)
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
-    scripts = set(project.get("scripts", {}))
+    scripts = project.get("scripts", {})
 
     hooks: list[Hook] = []
     for repo in config["repos"]:

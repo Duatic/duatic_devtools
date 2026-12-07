@@ -57,8 +57,7 @@ jobs:
               has '^(pre-commit-hooks/|\.pre-commit-config\.yaml$|\.pre-commit-hooks\.yaml$|\.clang-format$|pyproject\.toml$)' && echo "hooks=true" || echo "hooks=false"
           } >> "$GITHUB_OUTPUT"
 
-  # Like Duatic/ci-workflows' pre-commit.yml, but with this package installed first: the local
-  # format-xacro / check-xacro hooks run its console scripts (`language: system`).
+  # Like Duatic/ci-workflows' pre-commit.yml
   format:
     runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
     steps:
@@ -66,8 +65,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Install the xacro hooks
-        run: pip install .
       - uses: pre-commit/action@v3.0.1
         with:
           extra_args: --all-files --hook-stage manual
