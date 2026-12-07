@@ -25,11 +25,15 @@
 dependencies themselves, while the exported hooks get them from the package. Both have to ask for
 the same ones."""
 
-import tomllib
 from pathlib import Path
 
 import yaml
 from generate_hooks import source_tree_command
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.10
+    import tomli as tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
 

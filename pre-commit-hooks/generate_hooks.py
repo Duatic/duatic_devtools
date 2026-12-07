@@ -29,12 +29,16 @@ from __future__ import annotations
 
 import argparse
 import shlex
-import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import yaml
 from pre_commit.store import Store
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.10
+    import tomli as tomllib
 
 if TYPE_CHECKING:
     from typing import Any
