@@ -190,7 +190,7 @@
   entry: codespell
   language: python
   types: [text]
-  args: [--write-changes, '-L bootup,assertIn']
+  args: [--write-changes, '-L bootup,assertIn,soem']
   exclude: \.(svg|pyc|drawio)$
   additional_dependencies: ['git+https://github.com/codespell-project/codespell@v2.3.0']
 - id: check-xacro
