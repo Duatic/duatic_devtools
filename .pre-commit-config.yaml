@@ -85,6 +85,20 @@ repos:
     - id: flake8
       args: ["--ignore=E501,W503,E203"]
 
+  # Shell script linting
+  - repo: https://github.com/koalaman/shellcheck-precommit
+    rev: v0.11.0
+    hooks:
+      - id: shellcheck
+        args: ['--severity=warning']
+
+  # Dockerfile linting
+  - repo: https://github.com/hadolint/hadolint
+    rev: v2.16.1
+    hooks:
+      - id: hadolint-docker
+        args: ['--failure-threshold', 'error']
+
   # Docs - RestructuredText hooks
   - repo: https://github.com/PyCQA/doc8
     rev: v1.1.2

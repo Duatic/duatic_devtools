@@ -55,6 +55,8 @@ repos:
       - id: remove-tabs
       - id: codespell
       - id: actionlint
+      - id: shellcheck  # needs docker
+      - id: hadolint-docker  # needs docker
       # Python and docs
       - id: check-ast
       - id: check-docstring-first

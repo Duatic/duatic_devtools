@@ -68,6 +68,7 @@ gate pass "DISTROS may be comma separated" "DISTRO=humble CHANNEL= SPECS=app:pub
     "$(request humble app:public:1.0)" "DISTROS=humble,jazzy" -- public
 gate fail "a distro the key was not given" "this key may not publish for 'rolling'" \
     "$(request rolling app:public:1.0)" "DISTROS=humble jazzy" -- public
+# shellcheck disable=SC2088 # Allow non-expanding '~'
 gate fail "DISTROS and a request naming no distro" "the request names no DISTRO" \
     "~/duatic_devtools/packaging/archive/add_and_publish.sh 'app:public:1.0'" "DISTROS=jazzy" -- public
 gate fail "a root the key was not pinned to" "this key may not publish into 'products/a'" \
