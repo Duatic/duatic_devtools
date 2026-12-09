@@ -50,7 +50,8 @@ repos:
       - id: end-of-file-fixer
       - id: mixed-line-ending
       - id: trailing-whitespace
-      - id: check-byte-order-marker
+      - id: check-byte-order-marker  # deprecated upstream, use fix-byte-order-marker
+      - id: fix-byte-order-marker
       - id: remove-tabs
       - id: codespell
       - id: actionlint

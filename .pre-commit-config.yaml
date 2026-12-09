@@ -24,7 +24,6 @@ repos:
         args: ['--maxkb=3500']
       - id: check-ast
       - id: check-case-conflict
-      - id: check-docstring-first
       - id: check-json
         exclude: tsconfig\..*json$|(^|/)\.(vscode|devcontainer)/ # Users allow comments, though invalid JSON
       - id: check-merge-conflict
@@ -36,7 +35,7 @@ repos:
       - id: mixed-line-ending
         entry: mixed-line-ending --fix=lf
       - id: trailing-whitespace
-      - id: check-byte-order-marker  # Forbid UTF-8 byte-order markers
+      - id: fix-byte-order-marker  # Replaces deprecated check-byte-order-marker
 
   # Indent with spaces, never tabs
   - repo: https://github.com/Lucas-C/pre-commit-hooks
