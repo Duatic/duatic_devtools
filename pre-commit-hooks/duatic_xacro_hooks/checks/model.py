@@ -43,7 +43,8 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True)
 class Issue:
-    """A finding of a check.
+    """
+    A finding of a check.
 
     :ivar line: the line it is reported at
     :ivar code: the check code, a key of `CODES`
@@ -57,7 +58,8 @@ class Issue:
 
 @dataclass(frozen=True)
 class Param:
-    """One param of a macro.
+    """
+    One param of a macro.
 
     :ivar raw: the param as written, e.g. `**origin` or `a:=1`
     :ivar name: the name without asterisks and default
@@ -70,7 +72,8 @@ class Param:
 
     @property
     def required(self) -> bool:
-        """A value param without a default: a call has to set it.
+        """
+        A value param without a default: a call has to set it.
 
         :returns: True for a value param (`a`) without a default (`a:=1`)
         """
@@ -78,7 +81,8 @@ class Param:
 
     @property
     def forwards(self) -> bool:
-        """A value param that takes the outer-scope value of the same name (`a:=^`, `a:=^|x`).
+        """
+        A value param that takes the outer-scope value of the same name (`a:=^`, `a:=^|x`).
 
         :returns: True if the default starts with `^`
         """
@@ -87,7 +91,8 @@ class Param:
 
 @dataclass(frozen=True)
 class MacroDef:
-    """A macro definition.
+    """
+    A macro definition.
 
     :ivar path: the file that defines it, as shown in messages
     :ivar line: the line of the definition
@@ -100,7 +105,10 @@ class MacroDef:
 
 
 def tag_name(el: Element) -> str | None:
-    """`xacro:macro` for tags with the prefix `xacro:` (xacro itself goes by the prefix, not by the
+    """
+    Name of the tag, as xacro treats it.
+
+    `xacro:macro` for tags with the prefix `xacro:` (xacro itself goes by the prefix, not by the
     namespace URI), the plain local name otherwise, None for comments and processing instructions.
 
     :param el: an element, comment or processing instruction
@@ -114,7 +122,8 @@ def tag_name(el: Element) -> str | None:
 
 
 def elements(root: Element) -> list[Element]:
-    """All elements below `root` (and `root`), without comments and processing instructions.
+    """
+    All elements below `root` (and `root`), without comments and processing instructions.
 
     :param root: the element
     :returns: the elements, in document order
@@ -123,7 +132,8 @@ def elements(root: Element) -> list[Element]:
 
 
 def children(el: Element) -> list[Element]:
-    """The child elements of an element, without comments and processing instructions.
+    """
+    The child elements of an element, without comments and processing instructions.
 
     :param el: the element
     :returns: the children
@@ -132,7 +142,8 @@ def children(el: Element) -> list[Element]:
 
 
 def enclosing_macro(el: Element) -> Element | None:
-    """The `xacro:macro` element that contains an element.
+    """
+    The `xacro:macro` element that contains an element.
 
     :param el: the element
     :returns: the macro, or None if it is not inside one
@@ -144,7 +155,8 @@ def enclosing_macro(el: Element) -> Element | None:
 
 
 def has_unseen_code(macro: Element, registry: Registry) -> bool:
-    """Does a macro body run code that we cannot see: an unknown macro, a run-time call or an include?
+    """
+    Check whether a macro body runs code we cannot see (an unknown macro, a run-time call, an include).
 
     xacro scopes dynamically: such code may read this macro's params and blocks by name, so a check
     that finds none of them used cannot be sure.
@@ -167,7 +179,8 @@ def has_unseen_code(macro: Element, registry: Registry) -> bool:
 
 
 def parse_params(params: str | None) -> list[Param]:
-    """Split the `params` attribute of a macro into its params.
+    """
+    Split the `params` attribute of a macro into its params.
 
     Examples::
 
@@ -188,7 +201,8 @@ def parse_params(params: str | None) -> list[Param]:
 
 
 def texts(el: Element) -> Iterator[str]:
-    """Everything of an element that xacro evaluates: attribute values and text.
+    """
+    Everything of an element that xacro evaluates: attribute values and text.
 
     :param el: the element
     :returns: the attribute values and the non-blank text and tail

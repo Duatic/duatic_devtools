@@ -21,8 +21,11 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 
-"""Strict XML parsing and layout (one element per line), and the regular expressions and line
-helpers that all formatting steps share."""
+"""
+Strict XML parsing and layout (one element per line).
+
+Also the regular expressions and line helpers that all formatting steps share.
+"""
 
 from __future__ import annotations
 
@@ -57,7 +60,8 @@ EMPTY_ELEM_RE = re.compile(
 
 
 def indent_of(line: str) -> int:
-    """Number of leading whitespace characters.
+    """
+    Number of leading whitespace characters.
 
     :param line: one line
     :returns: the indentation
@@ -66,7 +70,8 @@ def indent_of(line: str) -> int:
 
 
 def join_attrs(pairs: Iterable[tuple[str, str]]) -> str:
-    """Attributes as a single space separated ``name="value"`` string.
+    """
+    Attributes as a single space separated ``name="value"`` string.
 
     Examples::
 
@@ -80,11 +85,12 @@ def join_attrs(pairs: Iterable[tuple[str, str]]) -> str:
 
 
 def root_start(text: str) -> int:
-    """Index at which the root tag starts (after the XML declaration, comments, ...).
+    r"""
+    Index at which the root tag starts (after the XML declaration, comments, ...).
 
     Examples::
 
-        >>> root_start('<?xml version="1.0"?>\\n<!-- c -->\\n<robot/>')
+        >>> root_start('<?xml version="1.0"?>\n<!-- c -->\n<robot/>')
         33
 
     :param text: content of the file
@@ -97,7 +103,8 @@ def root_start(text: str) -> int:
 
 
 def collapse_empty(text: str) -> str:
-    """Close tags without a body on the same line.
+    """
+    Close tags without a body on the same line.
 
     Examples::
 
@@ -109,7 +116,8 @@ def collapse_empty(text: str) -> str:
     """
 
     def repl(m: re.Match[str]) -> str:
-        """Replace an empty element by a self-closing tag; comments and CDATA stay.
+        """
+        Replace an empty element by a self-closing tag; comments and CDATA stay.
 
         :param m: match of an empty element, a comment or CDATA
         :returns: the replacement text
@@ -131,7 +139,8 @@ EOL_MARKER = (
 
 
 def split_eol(line: str) -> tuple[str, str]:
-    """(line without its trailing nolint comment, that comment or "").
+    """
+    (line without its trailing nolint comment, that comment or "").
 
     Examples::
 
@@ -155,9 +164,12 @@ XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
 
 
 def indent_elements(el: etree._Element, unit: str, level: int = 0) -> None:
-    """Indent like libxml2's formatter (xmllint --format): children go on their own lines, except
-    in elements with text content (mixed content) or xml:space="preserve", whose whole subtree
-    is left untouched. Works for any indent unit, unlike etree.indent / pretty_print.
+    """
+    Indent like libxml2's formatter (`xmllint --format`).
+
+    Children go on their own lines, except in elements with text content (mixed content) or
+    xml:space="preserve", whose whole subtree is left untouched. Works for any indent unit, unlike
+    etree.indent / pretty_print.
 
     :param el: element to indent, changed in place
     :param unit: text of one indentation level
@@ -182,7 +194,8 @@ def indent_elements(el: etree._Element, unit: str, level: int = 0) -> None:
 
 
 def parse_error_lines(error: etree.XMLSyntaxError, parser: etree.XMLParser, label: str) -> str:
-    """The parser errors of one parse as `label:line:column: parser error: message` lines.
+    """
+    The parser errors of one parse as `label:line:column: parser error: message` lines.
 
     :param error: the exception that was raised
     :param parser: the parser that was used (its error log is for this parse only)
@@ -200,8 +213,10 @@ def parse_error_lines(error: etree.XMLSyntaxError, parser: etree.XMLParser, labe
 
 
 def pretty_print(text: str, indent_size: int, label: str = "<stdin>") -> str:
-    """The XML text with one element per line and the given indentation (what `xmllint --format`
-    does). Strict: not well-formed XML, including unbound namespace prefixes, raises XmlError.
+    """
+    The XML text with one element per line and the given indentation (like `xmllint --format`).
+
+    Strict: not well-formed XML, including unbound namespace prefixes, raises XmlError.
     CDATA, entity references and non-ASCII characters are kept as they are, and so is the XML
     declaration (verbatim; there is none in the output if there was none in the input).
 

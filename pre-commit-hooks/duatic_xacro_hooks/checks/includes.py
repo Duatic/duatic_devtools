@@ -47,7 +47,8 @@ PACKAGE_NAME_RE = re.compile(r"<name>\s*([^<\s]+)\s*</name>")
 
 
 def find_packages(roots: Iterable[Path]) -> dict[str, Path]:
-    """Package names and directories, like `$(find pkg)` knows them, without ROS.
+    """
+    Package names and directories, like `$(find pkg)` knows them, without ROS.
 
     :param roots: directories that are searched recursively for `package.xml` files (`build`,
         `install`, `log` and hidden directories are skipped)
@@ -87,7 +88,8 @@ class IncludeIndex:
     """Macro definitions of a file and of everything it includes, directly or not."""
 
     def __init__(self, packages: dict[str, Path]) -> None:
-        """Create the index.
+        """
+        Create the index.
 
         :param packages: package name -> directory, see `find_packages`
         """
@@ -95,7 +97,8 @@ class IncludeIndex:
         self._files: dict[Path, ParsedFile] = {}  # cache
 
     def uri(self, path: Path) -> str:
-        """The name of a file in messages: `package://<package>/<path inside it>`.
+        """
+        The name of a file in messages: `package://<package>/<path inside it>`.
 
         :param path: the file
         :returns: the name, or the path relative to the working directory if it is in no package
@@ -112,7 +115,8 @@ class IncludeIndex:
         return str(path.relative_to(cwd) if path.is_relative_to(cwd) else path)
 
     def resolve(self, filename: str, including: Path) -> Path | None:
-        """The file that an `xacro:include` refers to.
+        """
+        The file that an `xacro:include` refers to.
 
         Only `$(find pkg)` of a known package and relative paths are resolved. A path with `${...}`
         or any other `$(...)` (e.g. `$(arg version)`) depends on values that are not known here.
@@ -133,7 +137,8 @@ class IncludeIndex:
         return path if path.is_file() else None
 
     def _read(self, path: Path) -> ParsedFile:
-        """The macros of one file and which files it includes (cached).
+        """
+        The macros of one file and which files it includes (cached).
 
         :param path: the resolved path of the file
         :returns: what the file defines and includes (empty if it cannot be parsed)
@@ -173,7 +178,8 @@ class IncludeIndex:
         return self._files[path]
 
     def _closure(self, path: Path) -> list[ParsedFile]:
-        """The file and, directly or not, every file it includes (each once).
+        """
+        The file and, directly or not, every file it includes (each once).
 
         :param path: the file to start from
         :returns: what each of these files defines and includes
@@ -191,7 +197,8 @@ class IncludeIndex:
         return parsed
 
     def registry_of(self, path: Path) -> Registry:
-        """The macro definitions that a file can see.
+        """
+        The macro definitions that a file can see.
 
         Includes inside `xacro:if` / `unless` are followed too.
 
@@ -205,7 +212,8 @@ class IncludeIndex:
         return registry
 
     def brought_macros(self, path: Path) -> list[tuple[int, str, Registry]]:
-        """The macros that each include of a file brings in, directly or through other includes.
+        """
+        The macros that each include of a file brings in, directly or through other includes.
 
         :param path: the file
         :returns: (line of the include, its filename, macro name -> definitions) per include
@@ -220,7 +228,8 @@ class IncludeIndex:
         return brought
 
     def named_includes(self, path: Path) -> list[Issue]:
-        """The includes of a file whose target has a robot name (`named-include`).
+        """
+        The includes of a file whose target has a robot name (`named-include`).
 
         A `<robot>` with a `name` marks a top-level file, which nobody should include.
 
@@ -239,7 +248,8 @@ class IncludeIndex:
         ]
 
     def duplicates(self, path: Path) -> list[Issue]:
-        """Properties and args that a file and the files it includes define more than once.
+        """
+        Properties and args that a file and the files it includes define more than once.
 
         Only definitions at the top level of a file count (not in macros or `xacro:if` /
         `unless`), and only files included at the top level. A file included twice (also through

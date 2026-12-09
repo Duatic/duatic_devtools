@@ -137,7 +137,8 @@ OPERATOR_RE = re.compile(r"('[^']*'|&quot;.*?&quot;)|\s*(==|!=|&lt;=|&gt;=)\s*")
 
 
 def pad_operators(value: str) -> str:
-    """One space around `==`, `!=`, `<=` and `>=` in the `${...}` expressions of a value.
+    """
+    One space around `==`, `!=`, `<=` and `>=` in the `${...}` expressions of a value.
 
     String literals and everything outside `${...}` stay as they are.
 
@@ -191,7 +192,8 @@ def pad_operators(value: str) -> str:
 
 
 def normalize_number(token: str) -> str | None:
-    """`0.050` -> `0.05`, `007.5` -> `7.5`, `.5` -> `0.5`, `1.0` -> `1`, `-0.0` -> `0`.
+    """
+    `0.050` -> `0.05`, `007.5` -> `7.5`, `.5` -> `0.5`, `1.0` -> `1`, `-0.0` -> `0`.
 
     Examples::
 
@@ -219,7 +221,9 @@ def normalize_number(token: str) -> str | None:
 
 
 def normalize_numbers(value: str) -> str:
-    """Normalise a whitespace separated list of plain numbers (single spaces in between).
+    """
+    Normalise a whitespace separated list of plain numbers (single spaces in between).
+
     Numbers with an exponent are kept, anything else (`${x}`, words) leaves the value untouched.
 
     Examples::
@@ -246,7 +250,8 @@ def normalize_numbers(value: str) -> str:
 
 
 def order_attrs(tag: str, attrs: list[tuple[str, str]]) -> list[tuple[str, str]]:
-    """Sort attributes: listed ones in the defined order, then unlisted ones in their original order, then `size`, then `xmlns:*`.
+    """
+    Sort attributes: listed ones in the defined order, then unlisted ones in their original order, then `size`, then `xmlns:*`.
 
     Examples::
 
@@ -260,7 +265,8 @@ def order_attrs(tag: str, attrs: list[tuple[str, str]]) -> list[tuple[str, str]]
     order = ATTRIBUTE_ORDER.get(tag, [])
 
     def key(item: tuple[str, str]) -> tuple[int, int]:
-        """Sort key of an attribute.
+        """
+        Sort key of an attribute.
 
         :param item: (name, value) pair
         :returns: (group, position within the group)
@@ -278,7 +284,9 @@ def order_attrs(tag: str, attrs: list[tuple[str, str]]) -> list[tuple[str, str]]
 
 
 def check_attribute_orders(body: str) -> list[tuple[int, str]]:
-    """Tags with more than one attribute but no defined attribute order (first use per tag).
+    """
+    Tags with more than one attribute but no defined attribute order (first use per tag).
+
     `<!-- nolint -->` / `<!-- nolint: attribute-order -->` at the end of the tag's line skips it.
 
     :param body: formatted text below the root tag
@@ -312,8 +320,10 @@ def check_attribute_orders(body: str) -> list[tuple[int, str]]:
 
 
 def wrap_params(prefix: str, tokens: list[str], col: int, tail: str) -> list[str]:
-    """One param per line, all aligned below each other, right behind the opening quote of
-    `params="`, i.e. at col + len(prefix).
+    """
+    Put one param per line, all aligned right behind the opening quote of `params="`.
+
+    That is, at col + len(prefix).
 
     Examples::
 
@@ -333,7 +343,8 @@ def wrap_params(prefix: str, tokens: list[str], col: int, tail: str) -> list[str
 
 
 def format_tag(line: str, max_len: int) -> list[str]:
-    """A trailing nolint comment does not count for the line length and stays at the end.
+    """
+    A trailing nolint comment does not count for the line length and stays at the end.
 
     :param line: one opening tag, maybe with a trailing nolint comment
     :param max_len: maximum line length
@@ -347,10 +358,12 @@ def format_tag(line: str, max_len: int) -> list[str]:
 
 
 def format_tag_code(line: str, max_len: int) -> list[str]:
-    """Order the attributes and normalise macro params (single spaces). If the tag is too long, keep the first attribute on
-    the tag line and put every further attribute on its own line, aligned with the first.
-    The params of a macro with more than one param always get one per line, aligned right behind
-    `params="`.
+    """
+    Order the attributes and normalise macro params (single spaces).
+
+    If the tag is too long, keep the first attribute on the tag line and put every further attribute
+    on its own line, aligned with the first. The params of a macro with more than one param always
+    get one per line, aligned right behind `params="`.
 
     :param line: one opening tag without comment
     :param max_len: maximum line length

@@ -22,8 +22,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 
-"""Generate '.pre-commit-hooks.yaml' from '.pre-commit-config.yaml'
-"""
+"""Generate '.pre-commit-hooks.yaml' from '.pre-commit-config.yaml'."""
 
 from __future__ import annotations
 
@@ -65,7 +64,8 @@ HEADER = """\
 
 
 def install_dependencies(language: str, repo: str, rev: str) -> list[str]:
-    """Dependencies that install the hook's own repository, as pre-commit would do it itself.
+    """
+    Dependencies that install the hook's own repository, as pre-commit would do it itself.
 
     :param language: ``language`` of the hook
     :param repo: URL of the repository that provides the hook
@@ -105,7 +105,8 @@ yaml.add_representer(
 
 
 def use_packaged_clang_format(hook: Hook) -> None:
-    """Turn the clang-format hook into our wrapper, which installs our ``.clang-format``.
+    """
+    Turn the clang-format hook into our wrapper, which installs our ``.clang-format``.
 
     The upstream hook would read the ``.clang-format`` of the consumer's repository. The wrapper
     copies ours (of the same revision as the hook) into the consumer's repository root first.
@@ -123,7 +124,8 @@ def use_packaged_clang_format(hook: Hook) -> None:
 
 
 def remote_hook(hook: Hook, repo: str, rev: str, store: Store) -> Hook:
-    """Upstream definition of the hook, overridden by what the configuration sets.
+    """
+    Upstream definition of the hook, overridden by what the configuration sets.
 
     :param hook: the hook as configured in .pre-commit-config.yaml
     :param repo: URL of the repository that provides the hook
@@ -151,7 +153,8 @@ def remote_hook(hook: Hook, repo: str, rev: str, store: Store) -> Hook:
 
 
 def source_tree_command(entry: str) -> tuple[str, list[str]] | None:
-    """Module and arguments of a hook entry that runs from the source tree.
+    """
+    Module and arguments of a hook entry that runs from the source tree.
 
     Our own hooks run as ``env PYTHONPATH=<dir> python -m <module> <args>``.
 
@@ -167,7 +170,8 @@ def source_tree_command(entry: str) -> tuple[str, list[str]] | None:
 
 
 def local_hook(hook: Hook, scripts: dict[str, str]) -> Hook:
-    """Local hooks are exported as they are; our own console scripts become python hooks.
+    """
+    Local hooks are exported as they are; our own console scripts become python hooks.
 
     :param hook: the hook as configured in .pre-commit-config.yaml
     :param scripts: console scripts that this repository installs, as ``name: "module:function"``
@@ -189,7 +193,8 @@ def local_hook(hook: Hook, scripts: dict[str, str]) -> Hook:
 
 
 def build_manifest() -> list[Hook]:
-    """All hooks of the configuration, in the format of a .pre-commit-hooks.yaml.
+    """
+    All hooks of the configuration, in the format of a .pre-commit-hooks.yaml.
 
     :returns: the hooks, in the order of the configuration
     """

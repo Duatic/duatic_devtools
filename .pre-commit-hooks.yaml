@@ -150,6 +150,14 @@
   minimum_pre_commit_version: 0.15.0
   args: [--py36-plus]
   additional_dependencies: ['git+https://github.com/asottile/pyupgrade@v3.17.0']
+- id: pydocstyle
+  name: pydocstyle
+  description: pydocstyle is a static analysis tool for checking compliance with Python docstring conventions.
+  entry: pydocstyle
+  language: python
+  types: [python]
+  args: ['--ignore=D100,D101,D102,D103,D104,D105,D106,D107,D203,D212,D401,D404']
+  additional_dependencies: ['git+https://github.com/pycqa/pydocstyle@6.3.0']
 - id: black
   name: black
   description: 'Black: The uncompromising Python code formatter'

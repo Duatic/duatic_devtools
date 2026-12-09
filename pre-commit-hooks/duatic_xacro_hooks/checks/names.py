@@ -48,7 +48,8 @@ ARG_SUBST_RE = re.compile(r"\$\(arg\s+([^)\s]+)\s*\)")
 
 
 def extract_exprs(text: str) -> list[str]:
-    """Contents of all `${...}` in text (brace matching, strings are skipped).
+    """
+    Contents of all `${...}` in text (brace matching, strings are skipped).
 
     Examples::
 
@@ -94,7 +95,8 @@ def extract_exprs(text: str) -> list[str]:
 
 
 def _free(node: ast.AST, bound: frozenset[str], out: set[str]) -> None:
-    """Collect the names that an expression reads and does not bind itself.
+    """
+    Collect the names that an expression reads and does not bind itself.
 
     :param node: AST node of the expression
     :param bound: names bound by the enclosing comprehensions and lambdas
@@ -122,7 +124,8 @@ def _free(node: ast.AST, bound: frozenset[str], out: set[str]) -> None:
 
 
 def free_names(expr: str) -> set[str]:
-    """Names an expression reads that it does not bind itself (comprehension vars, lambdas).
+    """
+    Names an expression reads that it does not bind itself (comprehension vars, lambdas).
 
     Examples::
 
@@ -144,8 +147,11 @@ def free_names(expr: str) -> set[str]:
 
 
 def check_args(root: Element) -> list[Issue]:
-    """Where `xacro:arg` and `$(arg ...)` may be used (`arg-placement`): declarations at the top
-    of the file (only other args above them), substitutions not inside macros.
+    """
+    Check where `xacro:arg` and `$(arg ...)` may be used (`arg-placement`).
+
+    Declarations belong at the top of the file (only other args above them), substitutions not inside
+    macros.
 
     :param root: root element of the file
     :returns: the issues found
@@ -191,7 +197,8 @@ def check_args(root: Element) -> list[Issue]:
 
 
 def check_unused_params(root: Element, registry: Registry) -> list[Issue]:
-    """Value params of a macro that its body never uses (`unused-param`).
+    """
+    Value params of a macro that its body never uses (`unused-param`).
 
     A param also counts as used if a macro called in the body forwards a param of the same name
     with `^` (`a:=^`) and the call does not set it. A macro that calls an unknown macro or includes a file is skipped.

@@ -20,7 +20,8 @@
 # TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
 # HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
 
-"""Run clang-format with the ``.clang-format`` of this repository's revision.
+"""
+Run clang-format with the ``.clang-format`` of this repository's revision.
 
 The style is installed together with the hook (see ``data-files`` in pyproject.toml) and used from
 there. With ``--install-style-file`` it is also copied into the root of the repository that is being
@@ -46,7 +47,8 @@ INSERT_FLAG = "--install-style-file"
 
 
 def packaged_style() -> Path:
-    """Locate the ``.clang-format`` that was installed together with this package.
+    """
+    Locate the ``.clang-format`` that was installed together with this package.
 
     :returns: path of the installed file, which is the one of the hook's revision
     """
@@ -56,7 +58,8 @@ def packaged_style() -> Path:
 
 
 def main() -> int:
-    """Format the given files with the packaged style, installing it into the root if asked to.
+    """
+    Format the given files with the packaged style, installing it into the root if asked to.
 
     With ``--install-style-file``, the style is put into the working directory (pre-commit runs hooks
     from the repository root). The remaining command line is forwarded to clang-format as files,
