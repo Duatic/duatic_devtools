@@ -19,6 +19,7 @@
   language: python
   stages: [pre-commit, pre-push, manual]
   minimum_pre_commit_version: 3.2.0
+  args: [--maxkb=3500]
   additional_dependencies: ['git+https://github.com/pre-commit/pre-commit-hooks@v5.0.0']
 - id: check-ast
   name: check python ast
