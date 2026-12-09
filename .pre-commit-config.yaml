@@ -24,6 +24,8 @@ repos:
       - id: check-ast
       - id: check-case-conflict
       - id: check-docstring-first
+      - id: check-json
+        exclude: tsconfig\..*json$|(^|/)\.(vscode|devcontainer)/ # Users allow comments, though invalid JSON
       - id: check-merge-conflict
       - id: check-symlinks
       - id: check-xml

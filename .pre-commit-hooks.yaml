@@ -40,6 +40,14 @@
   language: python
   types: [python]
   additional_dependencies: ['git+https://github.com/pre-commit/pre-commit-hooks@v5.0.0']
+- id: check-json
+  name: check json
+  description: checks json files for parseable syntax.
+  entry: check-json
+  language: python
+  types: [json]
+  exclude: tsconfig\..*json$|(^|/)\.(vscode|devcontainer)/
+  additional_dependencies: ['git+https://github.com/pre-commit/pre-commit-hooks@v5.0.0']
 - id: check-merge-conflict
   name: check for merge conflicts
   description: checks for files that contain merge conflict strings.

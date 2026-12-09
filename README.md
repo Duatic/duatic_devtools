@@ -42,6 +42,7 @@ repos:
       # General
       - id: check-added-large-files
       - id: check-case-conflict
+      - id: check-json
       - id: check-merge-conflict
       - id: check-symlinks
       - id: check-xml
