@@ -89,6 +89,10 @@ once when it does, to allow staging the file. The hook always formats with the p
 To change a hook, edit `.pre-commit-config.yaml`, run `pre-commit-hooks/generate_hooks.py` (needs
 `pip install -e '.[dev]'`) and commit both files. CI fails if they disagree.
 
+The generator pins the hook's tool to the `rev` for the languages `python`, `golang` and
+`docker_image`. Hooks of any other language (e.g. `system`) are currently copied from upstream unpinned, so when contributing
+a hook with a new language please add an if-branch in `remote_hook` of `generate_hooks.py`.
+
 ## Planned
 
 - docker helper scripts
