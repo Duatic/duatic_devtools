@@ -72,9 +72,7 @@ class ParsedFile:
 
     macros: Registry = field(default_factory=dict)
     includes: list[Path] = field(default_factory=list)
-    include_lines: list[tuple[int, str, Path]] = field(
-        default_factory=list
-    )  # (line, filename, file)
+    include_lines: list[tuple[int, str, Path]] = field(default_factory=list)  # (line, filename, file)
     robot_name: str | None = None
 
     # for the cross-file duplicates: what the file defines and includes at its top level, outside
@@ -155,8 +153,7 @@ class IncludeIndex:
                     # top level: not inside a macro or `xacro:if` / `unless`
                     tag = tag_name(el)
                     top = not any(
-                        tag_name(a) in ("xacro:macro", "xacro:if", "xacro:unless")
-                        for a in el.iterancestors()
+                        tag_name(a) in ("xacro:macro", "xacro:if", "xacro:unless") for a in el.iterancestors()
                     )
                     if tag == "xacro:include" and el.get("filename"):
                         target = self.resolve(el.get("filename"), path)

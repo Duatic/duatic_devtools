@@ -61,23 +61,14 @@ repos:
         files: \.(c|cc|cxx|cpp|frag|glsl|h|hpp|hxx|ih|ispc|ipp|java|js|m|proto|vert)$
 
   # Python hooks
-  - repo: https://github.com/asottile/pyupgrade
-    rev: v3.17.0
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
     hooks:
-    -   id: pyupgrade
-        args: [--py36-plus]
-
-  - repo: https://github.com/psf/black
-    rev: 24.8.0
-    hooks:
-      - id: black
-        entry: black --line-length=100
-
-  - repo: https://github.com/pycqa/flake8
-    rev: 7.1.1
-    hooks:
-    - id: flake8
-      args: ["--ignore=E501,W503,E203"]
+      - id: ruff-check  # Replaces flake8 and pyupgrade
+        entry: ruff check --force-exclude  # NOTE: Overriden by duatic-ruff, which uses ruff.toml
+        args: [--fix]
+      - id: ruff-format  # Replaces black
+        entry: ruff format --force-exclude  # NOTE: Overriden by duatic-ruff, which uses ruff.toml
 
   # Shell script linting
   - repo: https://github.com/koalaman/shellcheck-precommit

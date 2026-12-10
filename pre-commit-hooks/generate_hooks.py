@@ -22,8 +22,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 
-"""Generate '.pre-commit-hooks.yaml' from '.pre-commit-config.yaml'
-"""
+"""Generate '.pre-commit-hooks.yaml' from '.pre-commit-config.yaml'."""
 
 from __future__ import annotations
 
@@ -58,7 +57,7 @@ HEADER = """\
 #   - repo: https://github.com/duatic/duatic_devtools
 #     rev: <tag>
 #     hooks:
-#       - id: black
+#       - id: ruff-format
 #       - id: codespell
 #         args: [--ignore-words-list=foo]
 """
@@ -68,9 +67,7 @@ HEADER = """\
 # string by itself where a block is not possible (trailing spaces, tabs, non-ASCII, ...).
 yaml.add_representer(
     str,
-    lambda dumper, text: dumper.represent_scalar(
-        "tag:yaml.org,2002:str", text, style="|" if "\n" in text else None
-    ),
+    lambda dumper, text: dumper.represent_scalar("tag:yaml.org,2002:str", text, style="|" if "\n" in text else None),
     Dumper=yaml.SafeDumper,
 )
 
@@ -99,6 +96,31 @@ def use_packaged_clang_format(hook: Hook) -> None:
     # Also run on the files that decide the style, to install or restore it
     hook.pop("types_or", None)  # Remove to avoid style files to be removed
     hook["files"] = rf"({hook['files']})|^\.clang-format$|^\.pre-commit-config\.yaml$"
+
+
+def use_packaged_ruff(hook: Hook) -> None:
+    """Turn the ruff-check hook into our wrapper, which installs our ``ruff.toml``.
+
+    The upstream hook would read the ruff config of the consumer's repository. The wrapper copies
+    ours (of the same revision as the hook) into the consumer's repository root first.
+
+    :param hook: the hook to change in place
+    """
+    hook["entry"] = "duatic-ruff check --install-config-file"
+
+    # Also run on the files that decide the rules, to install or restore the config
+    hook.pop("types_or", None)  # Remove to avoid config files to be removed
+    hook["files"] = r"(\.(py|pyi|ipynb)$)|^ruff\.toml$|^\.pre-commit-config\.yaml$"
+
+
+def use_packaged_ruff_format(hook: Hook) -> None:
+    """Turn the ruff-format hook into our wrapper, so that it formats with our ``ruff.toml``.
+
+    The ruff-check hook installs the file, so this one only uses the packaged copy.
+
+    :param hook: the hook to change in place
+    """
+    hook["entry"] = "duatic-ruff format"
 
 
 def remote_hook(hook: Hook, repo: str, rev: str, store: Store) -> Hook:
@@ -141,6 +163,10 @@ def remote_hook(hook: Hook, repo: str, rev: str, store: Store) -> Hook:
 
     if out["id"] == "clang-format":
         use_packaged_clang_format(out)
+    elif out["id"] == "ruff-check":
+        use_packaged_ruff(out)
+    elif out["id"] == "ruff-format":
+        use_packaged_ruff_format(out)
     return out
 
 

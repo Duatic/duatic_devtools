@@ -31,9 +31,9 @@ from typing import TYPE_CHECKING
 
 from duatic_xacro_hooks.checks.model import (
     Issue,
-    has_unseen_code,
     elements,
     enclosing_macro,
+    has_unseen_code,
     parse_params,
     tag_name,
     texts,
@@ -111,9 +111,7 @@ def _free(node: ast.AST, bound: frozenset[str], out: set[str]) -> None:
             _free(d, bound, out)
         _free(node.body, bound | names, out)
     elif isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
-        stored = {
-            n.id for n in ast.walk(node) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)
-        }
+        stored = {n.id for n in ast.walk(node) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
         for child in ast.iter_child_nodes(node):
             _free(child, bound | stored, out)
     else:
@@ -144,8 +142,9 @@ def free_names(expr: str) -> set[str]:
 
 
 def check_args(root: Element) -> list[Issue]:
-    """Where `xacro:arg` and `$(arg ...)` may be used (`arg-placement`): declarations at the top
-    of the file (only other args above them), substitutions not inside macros.
+    """Check where `xacro:arg` and `$(arg ...)` may be used (`arg-placement`).
+
+    Declarations go at the top of the file (only other args above them), substitutions not inside macros.
 
     :param root: root element of the file
     :returns: the issues found
@@ -165,9 +164,7 @@ def check_args(root: Element) -> list[Issue]:
                         f"xacro:arg inside {where}, declare it at top level",
                     )
                 )
-            elif any(
-                tag_name(s) != "xacro:arg" for s in el.itersiblings(preceding=True) if tag_name(s)
-            ):
+            elif any(tag_name(s) != "xacro:arg" for s in el.itersiblings(preceding=True) if tag_name(s)):
                 issues.append(
                     Issue(
                         el.sourceline,
@@ -218,9 +215,7 @@ def check_unused_params(root: Element, registry: Registry) -> list[Issue]:
             if not is_macro_call(tag):
                 continue
             for definition in registry.get(tag[len("xacro:") :], []):
-                used |= {
-                    p.name for p in definition.params if p.forwards and p.name not in call.attrib
-                }
+                used |= {p.name for p in definition.params if p.forwards and p.name not in call.attrib}
 
         for p in parse_params(macro.get("params")):
             if p.kind == "value" and p.name not in used:

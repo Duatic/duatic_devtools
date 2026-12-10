@@ -44,7 +44,7 @@ XACRO_BUILTINS: set[str] = {
 
 
 def is_macro_call(tag: str) -> bool:
-    """Is the tag a call of a user macro (an `xacro:` tag that is not a directive)?
+    """Whether the tag is a call of a user macro (an `xacro:` tag that is not a directive).
 
     Examples::
 
@@ -67,9 +67,7 @@ PARAM_DEFAULT_RE = re.compile(
     re.DOTALL,
 )
 
-NOLINT_RE = re.compile(
-    r"^\s*nolint(?:\s*:\s*(?P<codes>[\w-]+(?:\s*,\s*[\w-]+)*))?\s*$", re.IGNORECASE
-)
+NOLINT_RE = re.compile(r"^\s*nolint(?:\s*:\s*(?P<codes>[\w-]+(?:\s*,\s*[\w-]+)*))?\s*$", re.IGNORECASE)
 
 
 def parse_nolint(comment_text: str) -> tuple[bool, frozenset[str]]:
@@ -94,7 +92,7 @@ def parse_nolint(comment_text: str) -> tuple[bool, frozenset[str]]:
 
 
 def suppresses(codes: frozenset[str], code: str) -> bool:
-    """Does a nolint with these codes silence a check?
+    """Whether a nolint with these codes silences a check.
 
     Examples::
 

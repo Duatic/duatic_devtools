@@ -28,6 +28,7 @@ from __future__ import annotations
 import re
 import textwrap
 
+from duatic_xacro_hooks.common import is_macro_call, parse_nolint
 from duatic_xacro_hooks.formatting.layout import (
     EOL_MARKER,
     collapse_empty,
@@ -36,12 +37,13 @@ from duatic_xacro_hooks.formatting.layout import (
     split_eol,
 )
 from duatic_xacro_hooks.formatting.tags import format_tag
-from duatic_xacro_hooks.common import is_macro_call, parse_nolint
 
 
 def mark_eol_comments(src: str) -> str:
-    """Tag all comments behind other content on their line (re-indenting would put them on their own line),
-    except those directly in front of an element on that line: they belong to it.
+    """Tag the comments behind other content on their line.
+
+    Re-indenting would put them on their own line. Comments directly in front of an element on that
+    line are not tagged: they belong to it.
 
     :param src: content of the file
     :returns: the text with the marked comments
@@ -71,9 +73,10 @@ def mark_eol_comments(src: str) -> str:
 
 
 def place_eol_comments(lines: list[str]) -> None:
-    """Comments that were at a line end: all `nolint` comments of a line are merged into one that goes
-    back to the end of the line they followed, any other comment moves above that line (below it
-    for a closing tag).
+    """Place the comments that were at a line end.
+
+    All `nolint` comments of a line are merged into one that goes back to the end of the line they
+    followed, any other comment moves above that line (below it for a closing tag).
 
     Examples::
 
@@ -101,13 +104,8 @@ def place_eol_comments(lines: list[str]) -> None:
         first, last = chain[0][0], chain[-1][1]
         blocks = []  # (is a nolint, its codes, lines) of each comment
         for s, e in chain:
-            block = [
-                lines[s + i].replace(marker, "<!--", 1) if i == 0 else lines[s + i]
-                for i in range(e - s + 1)
-            ]
-            is_nolint, codes = (
-                parse_nolint(block[0].strip()[4:-3]) if s == e else (False, frozenset())
-            )
+            block = [lines[s + i].replace(marker, "<!--", 1) if i == 0 else lines[s + i] for i in range(e - s + 1)]
+            is_nolint, codes = parse_nolint(block[0].strip()[4:-3]) if s == e else (False, frozenset())
             blocks.append((is_nolint, codes, block))
 
         # comments that follow another comment (or the start) stay put
@@ -123,9 +121,7 @@ def place_eol_comments(lines: list[str]) -> None:
         if existing:
             nolints.append(parse_nolint(existing[4:-3])[1])
         if nolints:
-            merged = (
-                frozenset() if any(not codes for codes in nolints) else frozenset().union(*nolints)
-            )
+            merged = frozenset() if any(not codes for codes in nolints) else frozenset().union(*nolints)
             text = "<!-- nolint" + (f": {', '.join(sorted(merged))}" if merged else "") + " -->"
             lines[prev] = code.rstrip() + "  " + text
 
@@ -144,8 +140,9 @@ def place_eol_comments(lines: list[str]) -> None:
 
 
 def collapse_comment_only(lines: list[str]) -> None:
-    """Elements without a body or with only comments in it close on the line of their opening tag,
-    the comments move above it.
+    """Close elements without a body on the line of their opening tag.
+
+    This also applies to elements with only comments in them, which move above the tag.
 
     Examples::
 
@@ -159,7 +156,7 @@ def collapse_comment_only(lines: list[str]) -> None:
     changed = True
     while changed:
         changed = False
-        ranges = {s: e for s, e in comment_ranges(lines)}
+        ranges = dict(comment_ranges(lines))
         for i, line in enumerate(lines):
             code, eol = split_eol(line)
             name = OPEN_TAG_NAME_RE.match(code.strip())
@@ -178,9 +175,7 @@ def collapse_comment_only(lines: list[str]) -> None:
             block: list[str] = []
             k = i + 1
             while k < j:
-                end = ranges.get(
-                    k, k
-                )  # blank lines between comments are dropped, those in them kept
+                end = ranges.get(k, k)  # blank lines between comments are dropped, those in them kept
                 if lines[k].strip():
                     block.extend([pad + lines[k].lstrip(), *lines[k + 1 : end + 1]])
                 k = end + 1
@@ -220,7 +215,9 @@ def comment_ranges(lines: list[str]) -> list[tuple[int, int]]:
 
 
 def comment_block_start(lines: list[str], idx: int) -> int:
-    """If the line(s) right above idx are comments, return the first line of that comment block.
+    """Find the comment block right above idx.
+
+    If the line(s) right above idx are comments, return the first line of that comment block.
     A block is a run of directly subsequent comments (single- or multi-line).
 
     Examples::
@@ -239,7 +236,9 @@ def comment_block_start(lines: list[str], idx: int) -> int:
 
 
 def reformat_comments(lines: list[str], size: int, max_len: int) -> None:
-    """Short single-line comments are kept. Every other comment (multi-line, or too long for
+    """Format the comments.
+
+    Short single-line comments are kept. Every other comment (multi-line, or too long for
     max_len) becomes a block: `<!--` and `-->` on their own lines (aligned), the text at the
     same indentation, wrapped to max_len. Relative indentation of the text lines is
     kept, lines are never joined. Tabs are expanded, trailing whitespace is removed.
@@ -270,9 +269,7 @@ def reformat_comments(lines: list[str], size: int, max_len: int) -> None:
             filled = [ln for ln in middle if ln.strip()]
             base = min((indent_of(ln) for ln in filled), default=0)
             texts = [(0, head)] if head else []
-            texts += [
-                (indent_of(ln) - base, ln.strip()) if ln.strip() else (0, "") for ln in middle
-            ]
+            texts += [(indent_of(ln) - base, ln.strip()) if ln.strip() else (0, "") for ln in middle]
 
             # a trailing blank line before `-->` / leading blank after `<!--` carries no text
             while texts and not texts[0][1] and not head:
@@ -288,9 +285,7 @@ def reformat_comments(lines: list[str], size: int, max_len: int) -> None:
                 continue
             text_pad = " " * (col + rel)
             width = max(max_len - len(text_pad), 1)
-            for part in textwrap.wrap(
-                text, width=width, break_long_words=False, break_on_hyphens=False
-            ) or [""]:
+            for part in textwrap.wrap(text, width=width, break_long_words=False, break_on_hyphens=False) or [""]:
                 out.append(text_pad + part)
         out.append(f"{pad}-->")
         lines[s : e + 1] = out
@@ -336,7 +331,7 @@ def ends_macro_call(line: str) -> str | None:
 
 
 def is_macro_def_start(line: str) -> bool:
-    """Does the line open an `xacro:macro` definition?
+    """Whether the line opens an `xacro:macro` definition.
 
     :param line: one line of the body
     :returns: True if it does
@@ -350,7 +345,7 @@ OPEN_TAG_NAME_RE = re.compile(r"<([\w:.-]+)")
 
 
 def opens_scope(line: str) -> bool:
-    """Does the line open an element that is closed on a later line?
+    """Whether the line opens an element that is closed on a later line.
 
     Examples::
 
@@ -382,9 +377,7 @@ def preserved_end(lines: list[str], start: int) -> int:
     name = re.escape(OPEN_TAG_NAME_RE.match(lines[start].lstrip()).group(1))  # type: ignore[union-attr]
     depth = 0
     for i in range(start, len(lines)):
-        depth += len(
-            re.findall(rf"<{name}(?=[\s>/])(?:[^<>]|<!\[CDATA\[.*?\]\]>)*(?<!/)>", lines[i])
-        )
+        depth += len(re.findall(rf"<{name}(?=[\s>/])(?:[^<>]|<!\[CDATA\[.*?\]\]>)*(?<!/)>", lines[i]))
         depth -= len(re.findall(rf"</{name}\s*>", lines[i]))
         if depth <= 0:
             return i
@@ -392,7 +385,9 @@ def preserved_end(lines: list[str], start: int) -> int:
 
 
 def block_spacing(lines: list[str], in_comment: set[int]) -> tuple[set[int], set[int], set[int]]:
-    """Blank lines between the blocks of the scopes that hold blocks: the root, macro bodies and
+    """Insert blank lines between blocks.
+
+    Blank lines between the blocks of the scopes that hold blocks: the root, macro bodies and
     `xacro:if` / `unless` bodies. Every child element is a block and is separated from its
     neighbours by a blank line, except from a directly following block with the same tag name
     (macro definitions are always separated).

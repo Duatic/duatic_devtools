@@ -69,7 +69,7 @@ def parse_strict(text: str) -> tuple[Element | None, list[Issue]]:
                     entry.line,
                     "unbound-prefix",
                     f"namespace prefix '{m['prefix']}' used in {where} is not declared, "
-                    f"add xmlns:{m['prefix']}=\"...\" to the root tag",
+                    f'add xmlns:{m["prefix"]}="..." to the root tag',
                 )
             else:
                 issue = Issue(entry.line, "parse-error", entry.message)
@@ -82,7 +82,8 @@ def parse_strict(text: str) -> tuple[Element | None, list[Issue]]:
 def collect_directives(
     root: Element, lines: list[str]
 ) -> tuple[list[frozenset[str]], dict[int, list[frozenset[str]]], list[Issue]]:
-    """nolint directives and misplaced comments.
+    """Parse the nolint directives and find misplaced comments.
+
     Returns (file-level code sets, {line: code sets}, issues about the comments themselves).
 
     :param root: root element of the file
@@ -100,17 +101,9 @@ def collect_directives(
         :param codes: codes of the nolint
         """
         for code in sorted(codes - set(CODES) - FORMATTER_CODES):
-            issues.append(
-                Issue(
-                    line, "nolint-unknown-code", f"nolint names '{code}', which is not a check code"
-                )
-            )
+            issues.append(Issue(line, "nolint-unknown-code", f"nolint names '{code}', which is not a check code"))
         for code in sorted(codes & HARD_ERRORS):
-            issues.append(
-                Issue(
-                    line, "nolint-unknown-code", f"nolint names '{code}', which cannot be silenced"
-                )
-            )
+            issues.append(Issue(line, "nolint-unknown-code", f"nolint names '{code}', which cannot be silenced"))
 
     # file-level nolint: comments above the root element
     for comment in root.itersiblings(preceding=True):
@@ -175,9 +168,11 @@ LAZY_TOP_LEVEL = {"xacro:macro", "xacro:property", "xacro:arg", "xacro:include"}
 
 
 def check_include_placement(root: Element) -> list[Issue]:
-    """Where an include may be (`include-placement`): an include with a static filename at the top of
-    the file, after xacro:args (only args and other includes above it), one with `${...}` at the top of its macro
-    (only other includes above it). Includes with `${...}` outside of a macro are not checked.
+    """Check where an include may be (`include-placement`).
+
+    An include with a static filename goes at the top of the file, after xacro:args (only args and other
+    includes above it), one with `${...}` at the top of its macro (only other includes above it).
+    Includes with `${...}` outside of a macro are not checked.
 
     :param root: root element of the file
     :returns: the issues found
@@ -195,23 +190,26 @@ def check_include_placement(root: Element) -> list[Issue]:
             ok_before, where = {"xacro:include"}, "the top of its macro"
             ok = parent is scope
         else:
-            ok_before, where = {
-                "xacro:include",
-                "xacro:arg",
-            }, "the top of the file (after xacro:args)"
+            ok_before, where = (
+                {
+                    "xacro:include",
+                    "xacro:arg",
+                },
+                "the top of the file (after xacro:args)",
+            )
             ok = parent is root
         before = {tag_name(s) for s in el.itersiblings(preceding=True) if tag_name(s)}
         if not ok or not before <= ok_before:
             kind = "variable" if variable else "static"
-            issues.append(
-                Issue(el.sourceline, "include-placement", f"{kind} include must be at {where}")
-            )
+            issues.append(Issue(el.sourceline, "include-placement", f"{kind} include must be at {where}"))
     return issues
 
 
 def check_library(root: Element) -> list[Issue]:
-    """A file whose `<robot>` has no `name` is a library (a file with a name is a top-level one) and
-    may only define macros, properties, args and includes at its top level (`library-not-lazy`).
+    """Check that a library only defines macros, properties, args and includes (`library-not-lazy`).
+
+    A file whose `<robot>` has no `name` is a library (a file with a name is a top-level one) and
+    may only define those at its top level.
 
     Anything else (`xacro:if`, output elements, macro calls) is evaluated while the file is
     included, in the scope of the including file, so the result depends on what that file has
@@ -235,8 +233,10 @@ def check_library(root: Element) -> list[Issue]:
 
 
 def check_declaration(text: str) -> list[Issue]:
-    """The XML declaration must be there (a malformed or misplaced one is a parse error) and, if it
-    declares an encoding, that must be UTF-8: xacro ignores the declaration and always reads UTF-8.
+    """Check the XML declaration.
+
+    It must be there (a malformed or misplaced one is a parse error) and, if it declares an encoding,
+    that must be UTF-8: xacro ignores the declaration and always reads UTF-8.
 
     :param text: content of the file
     :returns: the issues found
@@ -263,9 +263,11 @@ def check_declaration(text: str) -> list[Issue]:
 
 
 def check_mesh_uris(root: Element) -> list[Issue]:
-    """The `filename` of a `<mesh>` in a `<visual>` or `<collision>` must start with `package://`
-    (`mesh-uri`): `file://` and plain paths only work on one machine. A value that starts with
-    `${...}` is not known here and is skipped.
+    """Check the `filename` of meshes (`mesh-uri`).
+
+    The `filename` of a `<mesh>` in a `<visual>` or `<collision>` must start with `package://`:
+    `file://` and plain paths only work on one machine. A value that starts with `${...}` is not
+    known here and is skipped.
 
     :param root: root element of the file
     :returns: the issues found
@@ -283,11 +285,7 @@ def check_mesh_uris(root: Element) -> list[Issue]:
         if tag_name(geometry) != "geometry" or tag_name(shape) not in ("visual", "collision"):
             continue
         if not filename.startswith("package://"):
-            issues.append(
-                Issue(
-                    el.sourceline, "mesh-uri", f"mesh '{filename}' does not start with package://"
-                )
-            )
+            issues.append(Issue(el.sourceline, "mesh-uri", f"mesh '{filename}' does not start with package://"))
     return issues
 
 
@@ -300,7 +298,5 @@ def check_origins(root: Element) -> list[Issue]:
     return [
         Issue(el.sourceline, "origin-rotation", "<origin> has both rpy and quat_xyzw")
         for el in elements(root)
-        if tag_name(el) == "origin"
-        and el.get("rpy") is not None
-        and el.get("quat_xyzw") is not None
+        if tag_name(el) == "origin" and el.get("rpy") is not None and el.get("quat_xyzw") is not None
     ]

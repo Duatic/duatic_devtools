@@ -35,11 +35,11 @@ from lxml import etree
 
 from duatic_xacro_hooks.checks.model import (
     Issue,
-    has_unseen_code,
     MacroDef,
     children,
     elements,
     enclosing_macro,
+    has_unseen_code,
     parse_params,
     tag_name,
 )
@@ -52,7 +52,7 @@ if TYPE_CHECKING:
 
 
 def is_skipped_dir(d: str) -> bool:
-    """Is a directory one that never holds sources?
+    """Whether a directory is one that never holds sources.
 
     Copies in build or install spaces, virtual environments and caches would be duplicates.
 
@@ -136,11 +136,7 @@ def check_duplicates(
     issues = []
 
     # macros: two of this file are both reported
-    own = [
-        (el.sourceline, el.get("name"))
-        for el in elements(root)
-        if tag_name(el) == "xacro:macro" and el.get("name")
-    ]
+    own = [(el.sourceline, el.get("name")) for el in elements(root) if tag_name(el) == "xacro:macro" and el.get("name")]
     for line, name in own:
         issues += [
             Issue(
@@ -175,8 +171,7 @@ def check_duplicates(
                     Issue(
                         line,
                         "duplicate-macro",
-                        f"{before[0]}:{before[1]} and {here[0]}:{here[1]} "
-                        f"both define macro '{name}'{importer}",
+                        f"{before[0]}:{before[1]} and {here[0]}:{here[1]} both define macro '{name}'{importer}",
                     )
                 )
 
@@ -193,7 +188,7 @@ def check_duplicates(
         stop = scope if scope is not None else root
         if any(
             tag_name(anc) in ("xacro:if", "xacro:unless")
-            for anc in takewhile(lambda anc: anc is not stop, el.iterancestors())
+            for anc in takewhile(lambda anc, top=stop: anc is not top, el.iterancestors())
         ):
             continue
 
@@ -248,8 +243,9 @@ EMPTY_BLOCK_TAGS = {"robot", "xacro:macro", "xacro:if", "xacro:unless"}
 
 
 def check_empty_blocks(root: Element) -> list[Issue]:
-    """The robot, macros, `xacro:if` and `xacro:unless` without any element in their body (`empty-block`).
-    Comments do not count as content.
+    """Find elements without any element in their body (`empty-block`).
+
+    The robot, macros, `xacro:if` and `xacro:unless` are checked. Comments do not count as content.
 
     :param root: root element of the file
     :returns: the issues found
@@ -317,9 +313,7 @@ def check_blocks(root: Element, registry: Registry) -> list[Issue]:
         if has_unseen_code(macro, registry):
             continue
         inserted = {  # `*name` is tolerated here: xacro itself rejects it when expanded
-            (el.get("name") or "").lstrip("*")
-            for el in elements(macro)
-            if tag_name(el) == "xacro:insert_block"
+            (el.get("name") or "").lstrip("*") for el in elements(macro) if tag_name(el) == "xacro:insert_block"
         }
         for p in params:
             if p.kind != "value" and p.name not in inserted:
@@ -363,9 +357,7 @@ def check_calls(root: Element, registry: Registry) -> list[Issue]:
         # value params without default must be set
         for param in params:
             if param.required and param.name not in call.attrib:
-                message = (
-                    f"call of macro '{macro_name}' lacks the param '{param.name}' (no default)"
-                )
+                message = f"call of macro '{macro_name}' lacks the param '{param.name}' (no default)"
                 issues.append(Issue(call.sourceline, "missing-param", message))
 
         # child elements are the blocks; directives among them make the count unknowable
@@ -395,8 +387,6 @@ def check_calls(root: Element, registry: Registry) -> list[Issue]:
 
         # elements behind the last block param
         for extra in kids[len(blocks) :]:
-            message = (
-                f"<{tag_name(extra)}> is an extra block: macro '{macro_name}' has no param for it"
-            )
+            message = f"<{tag_name(extra)}> is an extra block: macro '{macro_name}' has no param for it"
             issues.append(Issue(extra.sourceline, "extra-block", message))
     return issues

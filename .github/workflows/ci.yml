@@ -49,12 +49,24 @@ jobs:
           echo "$changed" | awk '{ print "  " $0 }'
 
           has() { echo "$changed" | grep -qE "$1"; }
+
+          hooks_paths=$(tr -d ' \n' <<'EOF'
+          ^(
+              pre-commit-hooks/
+              |\.pre-commit-config\.yaml$
+              |\.pre-commit-hooks\.yaml$
+              |\.clang-format$
+              |ruff\.toml$
+              |pyproject\.toml$
+          )
+          EOF
+          )
           {
               has '^packaging/(builder|tests|workspace)/' && echo "builder=true" || echo "builder=false"
               has '^packaging/(archive/|tests/(open_roots|publish_gate|lines|system_suites|setup_package)_test\.sh$)' && echo "archive=true" || echo "archive=false"
               has '^packaging/tests/'                  && echo "tests=true"   || echo "tests=false"
               has '\.sh$'                              && echo "shell=true"   || echo "shell=false"
-              has '^(pre-commit-hooks/|\.pre-commit-config\.yaml$|\.pre-commit-hooks\.yaml$|\.clang-format$|pyproject\.toml$)' && echo "hooks=true" || echo "hooks=false"
+              has "$hooks_paths"                       && echo "hooks=true" || echo "hooks=false"
           } >> "$GITHUB_OUTPUT"
 
   format:

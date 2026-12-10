@@ -25,7 +25,6 @@
 `main.xacro` triggers it. Each case is run through the CLI (so includes and `$(find ...)` work)."""
 
 import pytest
-
 from duatic_xacro_hooks import check_xacro
 from duatic_xacro_hooks.checks.codes import CODES
 
@@ -58,11 +57,11 @@ CASES: dict[str, dict[str, str]] = {
     # --- xml file
     "xml-declaration": {"main.xacro": f'<robot name="r" {XACRO_NS}>\n<link name="l"/>\n</robot>\n'},
     "xml-encoding": {
-        "main.xacro": f'<?xml version="1.0" encoding="ISO-8859-1"?>\n<robot name="r" {XACRO_NS}>\n<link name="l"/>\n</robot>\n'
+        "main.xacro": (
+            f'<?xml version="1.0" encoding="ISO-8859-1"?>\n<robot name="r" {XACRO_NS}>\n<link name="l"/>\n</robot>\n'
+        )
     },
-    "nolint-placement": {
-        "main.xacro": robot('<link name="l"/>\n<!-- nolint: mesh-uri -->\n<link name="m"/>')
-    },
+    "nolint-placement": {"main.xacro": robot('<link name="l"/>\n<!-- nolint: mesh-uri -->\n<link name="m"/>')},
     "nolint-unknown-code": {"main.xacro": robot('<link name="l"/>  <!-- nolint: no-such-code -->')},
     # --- args and includes
     "arg-placement": {"main.xacro": robot('<link name="l"/>\n<xacro:arg name="a" default="1"/>')},
@@ -80,38 +79,23 @@ CASES: dict[str, dict[str, str]] = {
     "unused-param": {"main.xacro": robot(macro("m", "a"))},
     "duplicate-param": {"main.xacro": robot(macro("m", "a a", '<link name="${a}"/>'))},
     # --- block params
-    "block-order": {
-        "main.xacro": robot(
-            macro("m", "*b a", '<xacro:insert_block name="b"/>\n<link name="${a}"/>')
-        )
-    },
+    "block-order": {"main.xacro": robot(macro("m", "*b a", '<xacro:insert_block name="b"/>\n<link name="${a}"/>'))},
     "block-default": {"main.xacro": robot(macro("m", "*b:=1", '<xacro:insert_block name="b"/>'))},
     "unused-block": {"main.xacro": robot(macro("m", "*b"))},
     "multi-block-name": {
-        "main.xacro": robot(
-            macro("m", "**b", '<xacro:insert_block name="b"/>')
-            + "\n<xacro:m>\n<wrong/>\n</xacro:m>"
-        )
+        "main.xacro": robot(macro("m", "**b", '<xacro:insert_block name="b"/>') + "\n<xacro:m>\n<wrong/>\n</xacro:m>")
     },
     "unknown-param": {"main.xacro": robot(macro("m", "") + '\n<xacro:m extra="1"/>')},
     "missing-param": {"main.xacro": robot(macro("m", "a", '<link name="${a}"/>') + "\n<xacro:m/>")},
     "extra-block": {"main.xacro": robot(macro("m", "") + "\n<xacro:m>\n<x/>\n</xacro:m>")},
-    "missing-block": {
-        "main.xacro": robot(macro("m", "*b", '<xacro:insert_block name="b"/>') + "\n<xacro:m/>")
-    },
-    "missing-multi-block": {
-        "main.xacro": robot(macro("m", "**b", '<xacro:insert_block name="b"/>') + "\n<xacro:m/>")
-    },
+    "missing-block": {"main.xacro": robot(macro("m", "*b", '<xacro:insert_block name="b"/>') + "\n<xacro:m/>")},
+    "missing-multi-block": {"main.xacro": robot(macro("m", "**b", '<xacro:insert_block name="b"/>') + "\n<xacro:m/>")},
     # --- duplicates and others
     "duplicate-macro": {"main.xacro": robot(macro("m", "") + "\n" + macro("m", ""))},
     "duplicate-property": {
-        "main.xacro": robot(
-            '<xacro:property name="p" value="1"/>\n<xacro:property name="p" value="2"/>'
-        )
+        "main.xacro": robot('<xacro:property name="p" value="1"/>\n<xacro:property name="p" value="2"/>')
     },
-    "duplicate-arg": {
-        "main.xacro": robot('<xacro:arg name="a" default="1"/>\n<xacro:arg name="a" default="2"/>')
-    },
+    "duplicate-arg": {"main.xacro": robot('<xacro:arg name="a" default="1"/>\n<xacro:arg name="a" default="2"/>')},
     "duplicate-include": {
         "main.xacro": robot(
             f'<xacro:include filename="{FIND}/lib.xacro"/>\n<xacro:include filename="{FIND}/lib.xacro"/>'
@@ -119,9 +103,7 @@ CASES: dict[str, dict[str, str]] = {
         "lib.xacro": library(macro("m", "")),
     },
     "empty-block": {
-        "main.xacro": robot(
-            '<xacro:macro name="m" params=""/>\n<xacro:if value="1"><!-- nothing --></xacro:if>'
-        )
+        "main.xacro": robot('<xacro:macro name="m" params=""/>\n<xacro:if value="1"><!-- nothing --></xacro:if>')
     },
     "mesh-uri": {
         "main.xacro": robot(

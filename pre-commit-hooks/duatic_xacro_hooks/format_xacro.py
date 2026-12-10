@@ -28,9 +28,6 @@ import re
 import sys
 from pathlib import Path
 
-from duatic_xacro_hooks.formatting.body import format_body, mark_eol_comments
-from duatic_xacro_hooks.formatting.layout import XmlError, pretty_print, root_start
-from duatic_xacro_hooks.formatting.tags import ATTRIBUTE_ORDER, check_attribute_orders
 from duatic_xacro_hooks.common import (
     UnreadableFile,
     display_path,
@@ -38,6 +35,9 @@ from duatic_xacro_hooks.common import (
     read_utf8,
     suppresses,
 )
+from duatic_xacro_hooks.formatting.body import format_body, mark_eol_comments
+from duatic_xacro_hooks.formatting.layout import XmlError, pretty_print, root_start
+from duatic_xacro_hooks.formatting.tags import ATTRIBUTE_ORDER, check_attribute_orders
 
 
 def format_text(
@@ -67,14 +67,9 @@ def format_text(
     header_nolints = (  # nolint comments above the root tag
         parse_nolint(m.group(1)) for m in re.finditer(r"<!--(.*?)-->", src[: root_start(src)], re.S)
     )
-    if not any(
-        is_nolint and suppresses(codes, "attribute-order") for is_nolint, codes in header_nolints
-    ):
+    if not any(is_nolint and suppresses(codes, "attribute-order") for is_nolint, codes in header_nolints):
         offset = header.count("\n")
-        warnings = [
-            f"{label}:{lineno + offset}: warning: {msg}"
-            for lineno, msg in check_attribute_orders(body)
-        ]
+        warnings = [f"{label}:{lineno + offset}: warning: {msg}" for lineno, msg in check_attribute_orders(body)]
     return header + body, warnings
 
 
@@ -86,14 +81,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="format-xacro",
         description=(
-            "Format xacro files in place. Exit code: 0 ok, 1 --check would reformat, "
-            "2 a file could not be formatted."
+            "Format xacro files in place. Exit code: 0 ok, 1 --check would reformat, 2 a file could not be formatted."
         ),
     )
     parser.add_argument("files", nargs="+", type=Path)
-    parser.add_argument(
-        "--check", action="store_true", help="change nothing, exit 1 if a file would be reformatted"
-    )
+    parser.add_argument("--check", action="store_true", help="change nothing, exit 1 if a file would be reformatted")
     parser.add_argument("--max-line-length", type=int, default=100)
     parser.add_argument("--indent-type", choices=["space", "tab"], default="space")
     parser.add_argument(

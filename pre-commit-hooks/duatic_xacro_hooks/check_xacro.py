@@ -34,9 +34,9 @@ from duatic_xacro_hooks.checks.codes import CODES, HARD_ERRORS
 from duatic_xacro_hooks.checks.includes import IncludeIndex, find_packages
 from duatic_xacro_hooks.checks.macros import (
     check_blocks,
+    check_calls,
     check_duplicates,
     check_empty_blocks,
-    check_calls,
     collect_macros,
     load_registry,
 )
@@ -75,7 +75,8 @@ def check_text(
     :param macros: macro definitions of other files (see `load_registry`), used to check macro calls
     :param path: name of the file, stored in the macro definitions
     :param brought: (line, filename, macros) of each include of the file, used to find duplicate macros
-    :param extra: issues found outside of the text (e.g. in the files it includes), still subject to `nolint` and `disable`
+    :param extra: issues found outside of the text (e.g. in the files it includes), still subject to
+        `nolint` and `disable`
     :returns: the issues, sorted by line and code
     """
     root, errors = parse_strict(text)
@@ -106,14 +107,12 @@ def check_text(
     )
 
     def silenced(issue: Issue) -> bool:
-        """Is the issue silenced by a file-level or a line-level `nolint`?
+        """Whether the issue is silenced by a file-level or a line-level `nolint`.
 
         :param issue: the issue to test
         :returns: True if it is silenced
         """
-        return any(
-            suppresses(codes, issue.code) for codes in file_level + per_line.get(issue.line, [])
-        )
+        return any(suppresses(codes, issue.code) for codes in file_level + per_line.get(issue.line, []))
 
     # drop disabled and silenced issues
     return sorted(
@@ -163,10 +162,7 @@ def main(argv: list[str] | None = None) -> int:
     # the packages below the current directory (the repository root under pre-commit) and the
     # package that contains each checked file: the nearest parent directory with a package.xml
     cwd = Path.cwd()
-    own = [
-        next((p for p in f.resolve().parents if (p / "package.xml").is_file()), None)
-        for f in args.files
-    ]
+    own = [next((p for p in f.resolve().parents if (p / "package.xml").is_file()), None) for f in args.files]
     includes = IncludeIndex(find_packages([cwd, *(d for d in own if d is not None)]))
 
     found = 0

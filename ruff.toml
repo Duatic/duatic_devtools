@@ -1,0 +1,45 @@
+# Duatic Python lint configuration, shared by all repositories.
+#
+# The `ruff` hook of duatic_devtools installs this config into the root of the repository
+# and always lints with it, so nested configs (ruff.toml, setup.cfg, .flake8, ...) are ignored,
+# on purpose, to enforce one common style.
+# To change the rules, edit this file in duatic_devtools, not in the consuming repository.
+#
+# Replaces flake8 (E, W, F), pyupgrade (UP) and pydocstyle (D). black-compatible formatting.
+
+line-length = 120
+target-version = "py310"
+
+[lint]
+select = ["E", "W", "F", "UP", "D", "I", "C4", "PLE", "PIE", "B", "N", "ANN"]
+
+ignore = [
+  "E402",  # Module level import not at top of file: common in ROS scripts (sys.path, rclpy)
+  "D100",  # Missing docstrings (D100-D107) are not required
+  "D101",
+  "D102",
+  "D103",
+  "D104",
+  "D105",
+  "D106",
+  "D107",
+  "D401",  # First line should be in imperative mood
+  "D403",  # First word of the first line should be capitalized
+  "B905",  # zip() without an explicit strict= parameter
+  "N806",  # Non-lowercase variable in function: constants (UPPER_CASE) are common
+  "N803",  # Non-lowercase argument name: math notation (T, K, A_br)
+  "N818",  # Exception name without Error suffix: would rename public API
+  "ANN002",  # Missing type annotation for *args
+  "ANN003",  # Missing type annotation for **kwargs
+  "ANN204",  # Missing return type annotation for __init__ and other special methods
+]
+
+[lint.pydocstyle]
+convention = "pep257"
+
+[lint.per-file-ignores]
+"__init__.py" = ["F401", "F403"]  # Re-exports, star imports
+"test_*.py" = [
+  "D",  # pydocstyle skips these files by default
+  "ANN",  # fixtures and tests need no type hints
+]

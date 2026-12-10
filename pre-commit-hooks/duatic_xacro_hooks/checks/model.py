@@ -100,7 +100,9 @@ class MacroDef:
 
 
 def tag_name(el: Element) -> str | None:
-    """`xacro:macro` for tags with the prefix `xacro:` (xacro itself goes by the prefix, not by the
+    """Name of the tag of an element, comment or processing instruction.
+
+    `xacro:macro` for tags with the prefix `xacro:` (xacro itself goes by the prefix, not by the
     namespace URI), the plain local name otherwise, None for comments and processing instructions.
 
     :param el: an element, comment or processing instruction
@@ -144,7 +146,7 @@ def enclosing_macro(el: Element) -> Element | None:
 
 
 def has_unseen_code(macro: Element, registry: Registry) -> bool:
-    """Does a macro body run code that we cannot see: an unknown macro, a run-time call or an include?
+    """Whether a macro body runs code that we cannot see: an unknown macro, a run-time call or an include.
 
     xacro scopes dynamically: such code may read this macro's params and blocks by name, so a check
     that finds none of them used cannot be sure.

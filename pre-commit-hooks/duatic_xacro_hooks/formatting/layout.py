@@ -21,8 +21,10 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 
-"""Strict XML parsing and layout (one element per line), and the regular expressions and line
-helpers that all formatting steps share."""
+"""Strict XML parsing and layout (one element per line).
+
+Also the regular expressions and line helpers that all formatting steps share.
+"""
 
 from __future__ import annotations
 
@@ -51,9 +53,7 @@ TOKEN_RE = re.compile(rf"<!--.*?-->|<\?.*?\?>|<!\[CDATA\[.*?\]\]>|<({NAME})", re
 
 
 # element without content, e.g. <a x="1"></a> or <a>\n</a>
-EMPTY_ELEM_RE = re.compile(
-    rf'(<!--.*?-->|<!\[CDATA\[.*?\]\]>)|<({NAME})((?:\s+{NAME}="[^"]*")*)\s*>\s*</\2>', re.S
-)
+EMPTY_ELEM_RE = re.compile(rf'(<!--.*?-->|<!\[CDATA\[.*?\]\]>)|<({NAME})((?:\s+{NAME}="[^"]*")*)\s*>\s*</\2>', re.S)
 
 
 def indent_of(line: str) -> int:
@@ -80,11 +80,11 @@ def join_attrs(pairs: Iterable[tuple[str, str]]) -> str:
 
 
 def root_start(text: str) -> int:
-    """Index at which the root tag starts (after the XML declaration, comments, ...).
+    r"""Index at which the root tag starts (after the XML declaration, comments, ...).
 
     Examples::
 
-        >>> root_start('<?xml version="1.0"?>\\n<!-- c -->\\n<robot/>')
+        >>> root_start('<?xml version="1.0"?>\n<!-- c -->\n<robot/>')
         33
 
     :param text: content of the file
@@ -125,9 +125,7 @@ def collapse_empty(text: str) -> str:
 EOL_NOLINT_RE = re.compile(r"^(?P<code>.*\S)\s+(?P<eol><!--\s*nolint\b.*?-->)\s*$")
 
 
-EOL_MARKER = (
-    "@EOL@"  # tags comments that were at a line end in the source while the XML is re-indented
-)
+EOL_MARKER = "@EOL@"  # tags comments that were at a line end in the source while the XML is re-indented
 
 
 def split_eol(line: str) -> tuple[str, str]:
@@ -155,7 +153,9 @@ XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
 
 
 def indent_elements(el: etree._Element, unit: str, level: int = 0) -> None:
-    """Indent like libxml2's formatter (xmllint --format): children go on their own lines, except
+    """Indent like libxml2's formatter (xmllint --format).
+
+    Children go on their own lines, except
     in elements with text content (mixed content) or xml:space="preserve", whose whole subtree
     is left untouched. Works for any indent unit, unlike etree.indent / pretty_print.
 
@@ -168,9 +168,7 @@ def indent_elements(el: etree._Element, unit: str, level: int = 0) -> None:
         return
 
     # mixed content and xml:space="preserve" are left alone
-    mixed = el.text is not None or any(
-        c.tail is not None or c.tag is etree.Entity for c in children
-    )
+    mixed = el.text is not None or any(c.tail is not None or c.tag is etree.Entity for c in children)
     if mixed or el.get(XML_SPACE) == "preserve":
         return
 
@@ -191,17 +189,17 @@ def parse_error_lines(error: etree.XMLSyntaxError, parser: etree.XMLParser, labe
     """
     lines = []
     for entry in parser.error_log:  # this parse only (the exception's log is shared)
-        line = f"{label}:{entry.line}:{entry.column}: parser error: {entry.message}".replace(
-            EOL_MARKER, ""
-        )
+        line = f"{label}:{entry.line}:{entry.column}: parser error: {entry.message}".replace(EOL_MARKER, "")
         if line not in lines:
             lines.append(line)
     return "\n".join(lines) or f"{label}: parser error: {error}"
 
 
 def pretty_print(text: str, indent_size: int, label: str = "<stdin>") -> str:
-    """The XML text with one element per line and the given indentation (what `xmllint --format`
-    does). Strict: not well-formed XML, including unbound namespace prefixes, raises XmlError.
+    """Format XML text with one element per line and the given indentation.
+
+    This is what `xmllint --format` does. Strict: not well-formed XML, including unbound namespace
+    prefixes, raises XmlError.
     CDATA, entity references and non-ASCII characters are kept as they are, and so is the XML
     declaration (verbatim; there is none in the output if there was none in the input).
 
@@ -211,9 +209,7 @@ def pretty_print(text: str, indent_size: int, label: str = "<stdin>") -> str:
     :returns: the formatted XML text
     :raises XmlError: `text` is not well-formed XML (including unbound prefixes)
     """
-    parser = etree.XMLParser(
-        remove_blank_text=True, strip_cdata=False, resolve_entities=False, encoding="utf-8"
-    )
+    parser = etree.XMLParser(remove_blank_text=True, strip_cdata=False, resolve_entities=False, encoding="utf-8")
     try:
         tree = etree.parse(BytesIO(text.encode("utf-8")), parser)
     except etree.XMLSyntaxError as e:
@@ -230,7 +226,4 @@ def pretty_print(text: str, indent_size: int, label: str = "<stdin>") -> str:
     top = re.compile(r"<!--.*?-->|<\?.*?\?>|<!DOCTYPE\s[^\[>]*(?:\[.*?\]\s*)?>", re.S)
     before, after = top.findall(full[:start]), top.findall(full[start + len(root_text) :])
     declaration = re.match(r"<\?xml\s.*?\?>", text.lstrip("\ufeff"), re.S)
-    return (
-        "\n".join([*([declaration.group(0)] if declaration else []), *before, root_text, *after])
-        + "\n"
-    )
+    return "\n".join([*([declaration.group(0)] if declaration else []), *before, root_text, *after]) + "\n"
