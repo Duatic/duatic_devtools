@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Copyright 2026 Duatic AG
 #
 # Redistribution and use in source and binary forms, with or without modification, are permitted provided that

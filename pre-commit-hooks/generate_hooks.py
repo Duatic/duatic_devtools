@@ -64,27 +64,6 @@ HEADER = """\
 """
 
 
-def install_dependencies(language: str, repo: str, rev: str) -> list[str]:
-    """Dependencies that install the hook's own repository, as pre-commit would do it itself.
-
-    :param language: ``language`` of the hook
-    :param repo: URL of the repository that provides the hook
-    :param rev: tag or revision of the repository
-    :returns: dependencies to put in front of the other ``additional_dependencies``; empty for
-        languages that need nothing
-    """
-    if language == "python":
-        # pip install of the repository at `rev`
-        return [f"git+{repo}@{rev}"]
-
-    if language == "golang":
-        # `go install ./...` in the repository: every main package of the module
-        module = repo.split("://", 1)[-1].rstrip("/")
-        return [f"{module}/...@{rev}"]
-
-    return []
-
-
 # Multi-line strings as literal blocks (|-) instead of quoted strings. PyYAML falls back to a quoted
 # string by itself where a block is not possible (trailing spaces, tabs, non-ASCII, ...).
 yaml.add_representer(
@@ -139,9 +118,24 @@ def remote_hook(hook: Hook, repo: str, rev: str, store: Store) -> Hook:
 
     # The dependencies of the upstream hook and of the configuration come after the install of the
     # repository itself
-    extra = list(upstream.get("additional_dependencies", []))
-    extra += hook.get("additional_dependencies", [])
-    dependencies = install_dependencies(out["language"], repo, rev) + extra
+    dependencies = list(upstream.get("additional_dependencies", []))
+    dependencies += hook.get("additional_dependencies", [])
+
+    if out["language"] == "python":
+        # pip install of the repository at `rev`
+        dependencies.insert(0, f"git+{repo}@{rev}")
+
+    elif out["language"] == "golang":
+        # `go install ./...` in the repository: every main package of the module
+        module = repo.split("://", 1)[-1].rstrip("/")
+        dependencies.insert(0, f"{module}/...@{rev}")
+
+    elif out["language"] == "docker_image":
+        # Pin the image to `rev` if the entry names no tag or digest
+        image, _, command = out["entry"].partition(" ")
+        if "@" not in image and ":" not in image.rsplit("/", 1)[-1]:
+            out["entry"] = f"{image}:{rev}" + (f" {command}" if command else "")
+
     if dependencies:
         out["additional_dependencies"] = dependencies
 

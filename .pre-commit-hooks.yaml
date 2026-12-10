@@ -19,6 +19,7 @@
   language: python
   stages: [pre-commit, pre-push, manual]
   minimum_pre_commit_version: 3.2.0
+  args: [--maxkb=3500]
   additional_dependencies: ['git+https://github.com/pre-commit/pre-commit-hooks@v5.0.0']
 - id: check-ast
   name: check python ast
@@ -33,12 +34,13 @@
   entry: check-case-conflict
   language: python
   additional_dependencies: ['git+https://github.com/pre-commit/pre-commit-hooks@v5.0.0']
-- id: check-docstring-first
-  name: check docstring is first
-  description: checks a common error of defining a docstring after code.
-  entry: check-docstring-first
+- id: check-json
+  name: check json
+  description: checks json files for parseable syntax.
+  entry: check-json
   language: python
-  types: [python]
+  types: [json]
+  exclude: tsconfig\..*json$|(^|/)\.(vscode|devcontainer)/
   additional_dependencies: ['git+https://github.com/pre-commit/pre-commit-hooks@v5.0.0']
 - id: check-merge-conflict
   name: check for merge conflicts
@@ -100,10 +102,10 @@
   stages: [pre-commit, pre-push, manual]
   minimum_pre_commit_version: 3.2.0
   additional_dependencies: ['git+https://github.com/pre-commit/pre-commit-hooks@v5.0.0']
-- id: check-byte-order-marker
-  name: 'check BOM - deprecated: use fix-byte-order-marker'
-  description: forbids files which have a utf-8 byte-order marker.
-  entry: check-byte-order-marker
+- id: fix-byte-order-marker
+  name: fix utf-8 byte order marker
+  description: removes utf-8 byte order marker.
+  entry: fix-byte-order-marker
   language: python
   types: [text]
   additional_dependencies: ['git+https://github.com/pre-commit/pre-commit-hooks@v5.0.0']
@@ -166,6 +168,20 @@
   require_serial: true
   args: ['--ignore=E501,W503,E203']
   additional_dependencies: ['git+https://github.com/pycqa/flake8@7.1.1']
+- id: shellcheck
+  name: ShellCheck v0.11.0
+  description: Static analysis tool for shell scripts
+  language: docker_image
+  entry: docker.io/koalaman/shellcheck:v0.11.0
+  types: [shell]
+  args: [--severity=warning]
+- id: hadolint-docker
+  name: Lint Dockerfiles
+  description: Runs hadolint Docker image to lint Dockerfiles
+  language: docker_image
+  types: [dockerfile]
+  entry: ghcr.io/hadolint/hadolint:v2.16.1 hadolint
+  args: [--failure-threshold, error]
 - id: doc8
   name: doc8
   description: This hook runs doc8 for linting docs
@@ -181,7 +197,7 @@
   entry: codespell
   language: python
   types: [text]
-  args: [--write-changes, '-L bootup,assertIn']
+  args: [--write-changes, '-L bootup,assertIn,soem']
   exclude: \.(svg|pyc|drawio)$
   additional_dependencies: ['git+https://github.com/codespell-project/codespell@v2.3.0']
 - id: check-xacro

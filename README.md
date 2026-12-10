@@ -42,6 +42,7 @@ repos:
       # General
       - id: check-added-large-files
       - id: check-case-conflict
+      - id: check-json
       - id: check-merge-conflict
       - id: check-symlinks
       - id: check-xml
@@ -49,10 +50,13 @@ repos:
       - id: end-of-file-fixer
       - id: mixed-line-ending
       - id: trailing-whitespace
-      - id: check-byte-order-marker
+      - id: check-byte-order-marker  # deprecated upstream, use fix-byte-order-marker
+      - id: fix-byte-order-marker
       - id: remove-tabs
       - id: codespell
       - id: actionlint
+      - id: shellcheck  # needs docker
+      - id: hadolint-docker  # needs docker
       # Python and docs
       - id: check-ast
       - id: check-docstring-first
@@ -84,6 +88,10 @@ once when it does, to allow staging the file. The hook always formats with the p
 
 To change a hook, edit `.pre-commit-config.yaml`, run `pre-commit-hooks/generate_hooks.py` (needs
 `pip install -e '.[dev]'`) and commit both files. CI fails if they disagree.
+
+The generator pins the hook's tool to the `rev` for the languages `python`, `golang` and
+`docker_image`. Hooks of any other language (e.g. `system`) are currently copied from upstream unpinned, so when contributing
+a hook with a new language please add an if-branch in `remote_hook` of `generate_hooks.py`.
 
 ## Planned
 

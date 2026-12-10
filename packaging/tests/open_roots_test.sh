@@ -255,19 +255,19 @@ passed_to_publisher() {
 
 archive humble
 deb app public
-OS_VERSION= DISTRO=humble expect pass "a humble package" app:public:1.0
+OS_VERSION='' DISTRO=humble expect pass "a humble package" app:public:1.0
 passed_to_publisher "is published into the jammy suite" "OS_VERSION=jammy"
 passed_to_publisher "from the humble lists only" "LIST_DISTROS=humble"
 
 archive kilted
 deb app public
-OS_VERSION= DISTRO=kilted expect pass "a kilted package" app:public:1.0
+OS_VERSION='' DISTRO=kilted expect pass "a kilted package" app:public:1.0
 passed_to_publisher "shares the noble suite" "OS_VERSION=noble"
 passed_to_publisher "with the other distros on noble" "LIST_DISTROS=kilted jazzy"
 
 archive unknown-distro
 deb app public
-OS_VERSION= DISTRO=nosuch expect fail "a distro with no known Ubuntu release" app:public:1.0 \
+OS_VERSION='' DISTRO=nosuch expect fail "a distro with no known Ubuntu release" app:public:1.0 \
     "no Ubuntu release known for DISTRO=nosuch"
 
 archive inbox
