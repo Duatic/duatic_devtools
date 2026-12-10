@@ -68,8 +68,7 @@ def check_text(
     brought: Sequence[tuple[int, str, Registry]] = (),
     extra: Sequence[Issue] = (),
 ) -> list[Issue]:
-    """
-    Run all checks on the text of one xacro file.
+    """Run all checks on the text of one xacro file.
 
     :param text: content of the file
     :param disable: codes of the checks to skip
@@ -107,8 +106,7 @@ def check_text(
     )
 
     def silenced(issue: Issue) -> bool:
-        """
-        Check whether the issue is silenced by a file-level or a line-level `nolint`.
+        """Is the issue silenced by a file-level or a line-level `nolint`?
 
         :param issue: the issue to test
         :returns: True if it is silenced
@@ -125,8 +123,7 @@ def check_text(
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """
-    Command line parser of `check-xacro`.
+    """Command line parser of `check-xacro`.
 
     :returns: the parser
     """
@@ -148,8 +145,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """
-    Entry point of `check-xacro`.
+    """Entry point of `check-xacro`.
 
     :param argv: arguments (default: `sys.argv`)
     :returns: exit code: 1 if anything was reported, else 0

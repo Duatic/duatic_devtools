@@ -47,8 +47,7 @@ def format_text(
     indent_type: str = "space",
     label: str = "<stdin>",
 ) -> tuple[str, list[str]]:
-    """
-    Format the text of a xacro file. Everything above the root tag (the header) is kept as written.
+    """Format the text of a xacro file. Everything above the root tag (the header) is kept as written.
 
     :param src: content of the file
     :param max_line_length: maximum line length
@@ -80,8 +79,7 @@ def format_text(
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """
-    Command line parser of `format-xacro`.
+    """Command line parser of `format-xacro`.
 
     :returns: the parser
     """
@@ -108,8 +106,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """
-    Entry point of `format-xacro`.
+    """Entry point of `format-xacro`.
 
     :param argv: arguments (default: `sys.argv`)
     :returns: exit code: 0 ok, 1 `--check` would reformat a file, 2 a file could not be formatted

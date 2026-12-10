@@ -40,11 +40,8 @@ from duatic_xacro_hooks.common import is_macro_call, parse_nolint
 
 
 def mark_eol_comments(src: str) -> str:
-    """
-    Tag all comments behind other content on their line.
-
-    Re-indenting would put them on their own line. Comments directly in front of an element on that
-    line are not tagged: they belong to it.
+    """Tag all comments behind other content on their line (re-indenting would put them on their own line),
+    except those directly in front of an element on that line: they belong to it.
 
     :param src: content of the file
     :returns: the text with the marked comments
@@ -52,8 +49,7 @@ def mark_eol_comments(src: str) -> str:
     start = root_start(src)
 
     def repl(m: re.Match[str]) -> str:
-        """
-        Mark a comment that follows other content on its line (not above the root tag).
+        """Mark a comment that follows other content on its line (not above the root tag).
 
         :param m: match of a comment or other token
         :returns: the replacement text
@@ -75,11 +71,9 @@ def mark_eol_comments(src: str) -> str:
 
 
 def place_eol_comments(lines: list[str]) -> None:
-    """
-    Place the comments that were at a line end.
-
-    All `nolint` comments of a line are merged into one that goes back to the end of the line they
-    followed, any other comment moves above that line (below it for a closing tag).
+    """Comments that were at a line end: all `nolint` comments of a line are merged into one that goes
+    back to the end of the line they followed, any other comment moves above that line (below it
+    for a closing tag).
 
     Examples::
 
@@ -150,10 +144,8 @@ def place_eol_comments(lines: list[str]) -> None:
 
 
 def collapse_comment_only(lines: list[str]) -> None:
-    """
-    Close elements without a body, or with only comments in it, on the line of their opening tag.
-
-    The comments move above it.
+    """Elements without a body or with only comments in it close on the line of their opening tag,
+    the comments move above it.
 
     Examples::
 
@@ -200,8 +192,7 @@ def collapse_comment_only(lines: list[str]) -> None:
 
 
 def comment_ranges(lines: list[str]) -> list[tuple[int, int]]:
-    """
-    (first line, last line) of every comment; single-line comments have first == last.
+    """(first line, last line) of every comment; single-line comments have first == last.
 
     Examples::
 
@@ -229,9 +220,7 @@ def comment_ranges(lines: list[str]) -> list[tuple[int, int]]:
 
 
 def comment_block_start(lines: list[str], idx: int) -> int:
-    """
-    Return the first line of the comment block right above idx, if the line(s) there are comments.
-
+    """If the line(s) right above idx are comments, return the first line of that comment block.
     A block is a run of directly subsequent comments (single- or multi-line).
 
     Examples::
@@ -250,13 +239,10 @@ def comment_block_start(lines: list[str], idx: int) -> int:
 
 
 def reformat_comments(lines: list[str], size: int, max_len: int) -> None:
-    """
-    Keep short single-line comments and turn every other comment into a block.
-
-    Every comment that is multi-line, or too long for max_len, becomes a block: `<!--` and `-->` on
-    their own lines (aligned), the text at the same indentation, wrapped to max_len. Relative
-    indentation of the text lines is kept, lines are never joined. Tabs are expanded, trailing
-    whitespace is removed.
+    """Short single-line comments are kept. Every other comment (multi-line, or too long for
+    max_len) becomes a block: `<!--` and `-->` on their own lines (aligned), the text at the
+    same indentation, wrapped to max_len. Relative indentation of the text lines is
+    kept, lines are never joined. Tabs are expanded, trailing whitespace is removed.
 
     :param lines: lines of the text, changed in place
     :param size: columns per indentation level
@@ -311,8 +297,7 @@ def reformat_comments(lines: list[str], size: int, max_len: int) -> None:
 
 
 def macro_call_name(line: str) -> str | None:
-    """
-    Name of the macro called on this line (opening or self-closing tag), if any.
+    """Name of the macro called on this line (opening or self-closing tag), if any.
 
     Examples::
 
@@ -329,8 +314,7 @@ def macro_call_name(line: str) -> str | None:
 
 
 def ends_macro_call(line: str) -> str | None:
-    """
-    Macro name if this line completes a call: `<xacro:x .../>` or `</xacro:x>`.
+    """Macro name if this line completes a call: `<xacro:x .../>` or `</xacro:x>`.
 
     Examples::
 
@@ -352,8 +336,7 @@ def ends_macro_call(line: str) -> str | None:
 
 
 def is_macro_def_start(line: str) -> bool:
-    """
-    Check whether the line opens an `xacro:macro` definition.
+    """Does the line open an `xacro:macro` definition?
 
     :param line: one line of the body
     :returns: True if it does
@@ -367,8 +350,7 @@ OPEN_TAG_NAME_RE = re.compile(r"<([\w:.-]+)")
 
 
 def opens_scope(line: str) -> bool:
-    """
-    Check whether the line opens an element that is closed on a later line.
+    """Does the line open an element that is closed on a later line?
 
     Examples::
 
@@ -386,8 +368,7 @@ def opens_scope(line: str) -> bool:
 
 
 def preserved_end(lines: list[str], start: int) -> int:
-    """
-    Index of the line that closes the element opened on line `start` (the last line if it is never closed).
+    """Index of the line that closes the element opened on line `start` (the last line if it is never closed).
 
     Examples::
 
@@ -411,12 +392,10 @@ def preserved_end(lines: list[str], start: int) -> int:
 
 
 def block_spacing(lines: list[str], in_comment: set[int]) -> tuple[set[int], set[int], set[int]]:
-    """
-    Blank lines between the blocks of the scopes that hold blocks.
-
-    The scopes are the root, macro bodies and `xacro:if` / `unless` bodies. Every child element is a
-    block and is separated from its neighbours by a blank line, except from a directly following
-    block with the same tag name (macro definitions are always separated).
+    """Blank lines between the blocks of the scopes that hold blocks: the root, macro bodies and
+    `xacro:if` / `unless` bodies. Every child element is a block and is separated from its
+    neighbours by a blank line, except from a directly following block with the same tag name
+    (macro definitions are always separated).
     Comments directly above a block belong to it: the blank line goes above them, and they
     separate it from an equal block above. The robot and macro bodies also have a blank line behind
     the opening and above the closing tag.
@@ -432,8 +411,7 @@ def block_spacing(lines: list[str], in_comment: set[int]) -> tuple[set[int], set
     stack: list[tuple[int, str, list[int]]] = []  # (indent, tag, children) of the open elements
 
     def close(scope: tuple[int, str, list[int]], closing: int | None) -> None:
-        """
-        Add the blank lines of a scope whose closing tag is on line `closing`.
+        """Add the blank lines of a scope whose closing tag is on line `closing`.
 
         :param scope: (indent, tag, child lines) of the scope
         :param closing: index of the line with its closing tag, if it has one
@@ -478,8 +456,7 @@ def block_spacing(lines: list[str], in_comment: set[int]) -> tuple[set[int], set
 
 
 def format_body(text: str, max_len: int, indent_size: int = 2, indent_type: str = "space") -> str:
-    """
-    Format everything below the root tag: blank lines, macro calls, comments and tag wrapping.
+    """Format everything below the root tag: blank lines, macro calls, comments and tag wrapping.
 
     :param text: XML text with one element per line, starting at the root tag
     :param max_len: maximum line length
@@ -538,8 +515,7 @@ def format_body(text: str, max_len: int, indent_size: int = 2, indent_type: str 
     after_container = False  # last emitted line opens a parent tag (maybe wrapped)
 
     def add_blank(force: bool = False) -> None:
-        """
-        Add a blank line unless the last one is blank or opens a parent tag.
+        """Add a blank line unless the last one is blank or opens a parent tag.
 
         :param force: also add it right behind an opening parent tag
         """

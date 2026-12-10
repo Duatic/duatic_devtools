@@ -45,8 +45,7 @@ UNBOUND_PREFIX_RE = re.compile(
 
 
 def parse_strict(text: str) -> tuple[Element | None, list[Issue]]:
-    """
-    (root, []) or (None, hard errors). Not well-formed XML and unbound prefixes are errors.
+    """(root, []) or (None, hard errors). Not well-formed XML and unbound prefixes are errors.
 
     :param text: content of the file
     :returns: (root element, []) or (None, hard errors)
@@ -83,9 +82,7 @@ def parse_strict(text: str) -> tuple[Element | None, list[Issue]]:
 def collect_directives(
     root: Element, lines: list[str]
 ) -> tuple[list[frozenset[str]], dict[int, list[frozenset[str]]], list[Issue]]:
-    """
-    Collect the `nolint` directives and find misplaced comments.
-
+    """nolint directives and misplaced comments.
     Returns (file-level code sets, {line: code sets}, issues about the comments themselves).
 
     :param root: root element of the file
@@ -97,8 +94,7 @@ def collect_directives(
     issues: list[Issue] = []
 
     def unknown(line: int, codes: frozenset[str]) -> None:
-        """
-        Report the codes of a nolint that no check has, or that cannot be silenced.
+        """Report the codes of a nolint that no check has, or that cannot be silenced.
 
         :param line: line of the comment
         :param codes: codes of the nolint
@@ -157,8 +153,7 @@ def collect_directives(
 
 
 def check_include_find(root: Element) -> list[Issue]:
-    """
-    Every `xacro:include` must name its file as `$(find <pkg>)/...` (`include-without-find`).
+    """Every `xacro:include` must name its file as `$(find <pkg>)/...` (`include-without-find`).
 
     A relative path depends on the including file, an absolute one on the machine.
 
@@ -180,12 +175,9 @@ LAZY_TOP_LEVEL = {"xacro:macro", "xacro:property", "xacro:arg", "xacro:include"}
 
 
 def check_include_placement(root: Element) -> list[Issue]:
-    """
-    Check where an include may be (`include-placement`).
-
-    An include with a static filename belongs at the top of the file, after xacro:args (only args and
-    other includes above it), one with `${...}` at the top of its macro (only other includes above
-    it). Includes with `${...}` outside of a macro are not checked.
+    """Where an include may be (`include-placement`): an include with a static filename at the top of
+    the file, after xacro:args (only args and other includes above it), one with `${...}` at the top of its macro
+    (only other includes above it). Includes with `${...}` outside of a macro are not checked.
 
     :param root: root element of the file
     :returns: the issues found
@@ -218,11 +210,8 @@ def check_include_placement(root: Element) -> list[Issue]:
 
 
 def check_library(root: Element) -> list[Issue]:
-    """
-    Check that a library only defines macros, properties, args and includes (`library-not-lazy`).
-
-    A file whose `<robot>` has no `name` is a library (a file with a name is a top-level one) and may
-    only define these at its top level.
+    """A file whose `<robot>` has no `name` is a library (a file with a name is a top-level one) and
+    may only define macros, properties, args and includes at its top level (`library-not-lazy`).
 
     Anything else (`xacro:if`, output elements, macro calls) is evaluated while the file is
     included, in the scope of the including file, so the result depends on what that file has
@@ -246,11 +235,8 @@ def check_library(root: Element) -> list[Issue]:
 
 
 def check_declaration(text: str) -> list[Issue]:
-    """
-    Check the XML declaration.
-
-    It must be there (a malformed or misplaced one is a parse error) and, if it declares an encoding,
-    that must be UTF-8: xacro ignores the declaration and always reads UTF-8.
+    """The XML declaration must be there (a malformed or misplaced one is a parse error) and, if it
+    declares an encoding, that must be UTF-8: xacro ignores the declaration and always reads UTF-8.
 
     :param text: content of the file
     :returns: the issues found
@@ -277,11 +263,9 @@ def check_declaration(text: str) -> list[Issue]:
 
 
 def check_mesh_uris(root: Element) -> list[Issue]:
-    """
-    Check that the `filename` of a `<mesh>` in a `<visual>` or `<collision>` starts with `package://`.
-
-    This is the `mesh-uri` check: `file://` and plain paths only work on one machine. A value that
-    starts with `${...}` is not known here and is skipped.
+    """The `filename` of a `<mesh>` in a `<visual>` or `<collision>` must start with `package://`
+    (`mesh-uri`): `file://` and plain paths only work on one machine. A value that starts with
+    `${...}` is not known here and is skipped.
 
     :param root: root element of the file
     :returns: the issues found
@@ -308,8 +292,7 @@ def check_mesh_uris(root: Element) -> list[Issue]:
 
 
 def check_origins(root: Element) -> list[Issue]:
-    """
-    `<origin>` with both `rpy` and `quat_xyzw` (`origin-rotation`).
+    """`<origin>` with both `rpy` and `quat_xyzw` (`origin-rotation`).
 
     :param root: root element of the file
     :returns: the issues found

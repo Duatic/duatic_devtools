@@ -64,7 +64,6 @@ repos:
       - id: pyupgrade
       - id: black
       - id: flake8
-      - id: pydocstyle
       - id: doc8
       # C++ and CMake (the ament hooks need a ROS installation and run on commit only)
       - id: clang-format

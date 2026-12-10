@@ -44,8 +44,7 @@ XACRO_BUILTINS: set[str] = {
 
 
 def is_macro_call(tag: str) -> bool:
-    """
-    Check whether the tag is a call of a user macro (an `xacro:` tag that is not a directive).
+    """Is the tag a call of a user macro (an `xacro:` tag that is not a directive)?
 
     Examples::
 
@@ -74,8 +73,7 @@ NOLINT_RE = re.compile(
 
 
 def parse_nolint(comment_text: str) -> tuple[bool, frozenset[str]]:
-    """
-    (is a nolint comment, codes); no codes means all checks.
+    """(is a nolint comment, codes); no codes means all checks.
 
     Examples::
 
@@ -96,8 +94,7 @@ def parse_nolint(comment_text: str) -> tuple[bool, frozenset[str]]:
 
 
 def suppresses(codes: frozenset[str], code: str) -> bool:
-    """
-    Check whether a nolint with these codes silences a check.
+    """Does a nolint with these codes silence a check?
 
     Examples::
 
@@ -114,8 +111,7 @@ def suppresses(codes: frozenset[str], code: str) -> bool:
 
 
 def _parse_params(params: str | None) -> list[tuple[str, str, str]]:
-    """
-    Split the `params` attribute of a macro the way xacro does (`parse_macro_arg`).
+    """Split the `params` attribute of a macro the way xacro does (`parse_macro_arg`).
 
     :param params: value of the attribute (may be None)
     :returns: (name, operator, default) per param; operator and default are empty without a default
@@ -136,8 +132,7 @@ def _parse_params(params: str | None) -> list[tuple[str, str, str]]:
 
 
 def split_params(params: str | None) -> list[str]:
-    """
-    Split the `params` attribute of a macro into one text per param, e.g. `a:=1`.
+    """Split the `params` attribute of a macro into one text per param, e.g. `a:=1`.
 
     Params are separated by whitespace outside quotes, `${...}` and `$(...)`, exactly where xacro
     separates them. xacro also accepts spaces around the operator of a default (`b :=2`, `c:= 3`),
@@ -163,8 +158,7 @@ def split_params(params: str | None) -> list[str]:
 
 
 def canonical_params(params: str | None) -> list[str]:
-    """
-    Like `split_params`, with every default written `:=`, the usual spelling.
+    """Like `split_params`, with every default written `:=`, the usual spelling.
 
     xacro also accepts a plain `=` (`a=1`), but the ROS wiki and all packages use `:=`.
 
@@ -184,8 +178,7 @@ def canonical_params(params: str | None) -> list[str]:
 
 
 def display_path(path: Path) -> str:
-    """
-    The path of a file as shown in messages: relative to the working directory if it is below it.
+    """The path of a file as shown in messages: relative to the working directory if it is below it.
 
     :param path: the file
     :returns: the relative path, or the path as given
@@ -200,8 +193,7 @@ class UnreadableFile(Exception):
 
 
 def read_utf8(path: Path) -> tuple[bytes, str]:
-    """
-    The content of a file as bytes and as text.
+    """The content of a file as bytes and as text.
 
     :param path: the file to read
     :returns: the raw bytes and the decoded text
