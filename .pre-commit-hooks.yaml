@@ -190,7 +190,7 @@
   language: python
   files: \.rst$
   require_serial: true
-  args: [--max-line-length=100, --ignore=D001]
+  args: [--max-line-length=120, --ignore=D001]
   additional_dependencies: ['git+https://github.com/PyCQA/doc8@v1.1.2']
 - id: codespell
   name: codespell
@@ -213,6 +213,7 @@
   entry: format-xacro
   language: python
   files: \.xacro$
+  args: [--max-line-length=120]
 - id: ament_cppcheck
   name: ament_cppcheck
   description: Static code analysis of C/C++ files.

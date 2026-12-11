@@ -6,7 +6,7 @@
 |---|---|
 | *(none)* | rewrite the files that change (unchanged files are not touched) |
 | `--check` | change nothing, print `would reformat FILE`, exit 1 if a file would change |
-| `--max-line-length N` | maximum line length, default 100 |
+| `--max-line-length N` | maximum line length, default 120 |
 | `--indent-type space\|tab` | default `space` |
 | `--indent-size N` | columns per level, default 2 (for tabs: the tab width used for the line length) |
 

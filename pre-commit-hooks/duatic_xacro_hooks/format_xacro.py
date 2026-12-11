@@ -42,7 +42,7 @@ from duatic_xacro_hooks.formatting.tags import ATTRIBUTE_ORDER, check_attribute_
 
 def format_text(
     src: str,
-    max_line_length: int = 100,
+    max_line_length: int = 120,
     indent_size: int = 2,
     indent_type: str = "space",
     label: str = "<stdin>",
@@ -94,7 +94,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("files", nargs="+", type=Path)
     parser.add_argument("--check", action="store_true", help="change nothing, exit 1 if a file would be reformatted")
-    parser.add_argument("--max-line-length", type=int, default=100)
+    parser.add_argument("--max-line-length", type=int, default=120)
     parser.add_argument("--indent-type", choices=["space", "tab"], default="space")
     parser.add_argument(
         "--indent-size",

@@ -95,7 +95,7 @@ repos:
     rev: v1.1.2
     hooks:
       - id: doc8
-        args: ['--max-line-length=100', '--ignore=D001']
+        args: ['--max-line-length=120', '--ignore=D001']
 
   # Spellcheck in comments and docs
   - repo: https://github.com/codespell-project/codespell
@@ -123,6 +123,7 @@ repos:
         language: python
         additional_dependencies: ['lxml>=5']
         files: \.xacro$
+        args: ['--max-line-length=120']
 
       # Ament hooks, which need a ROS installation to run
       - id: ament_cppcheck
