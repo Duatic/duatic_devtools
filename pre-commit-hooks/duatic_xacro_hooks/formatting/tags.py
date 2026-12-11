@@ -150,7 +150,9 @@ def pad_operators(value: str) -> str:
         '${a &gt;= 1}'
 
     :param value: attribute value, with its whitespace already collapsed
+    :type value: str
     :returns: the value with padded operators
+    :rtype: str
     """
     out = []
     i = 0
@@ -204,7 +206,9 @@ def normalize_number(token: str) -> str | None:
         True
 
     :param token: one whitespace-free token
+    :type token: str
     :returns: the normalised number, or None if the token is not a plain number
+    :rtype: str | None
     """
     m = PLAIN_NUMBER_RE.match(token)
     if not m or not (m[2] or m[3]):
@@ -230,7 +234,9 @@ def normalize_numbers(value: str) -> str:
         '${x} 1.0'
 
     :param value: attribute value
+    :type value: str
     :returns: the normalised value, or the value unchanged if it is not only numbers
+    :rtype: str
     """
     tokens = value.split()
     out = []
@@ -257,8 +263,11 @@ def order_attrs(tag: str, attrs: list[tuple[str, str]]) -> list[tuple[str, str]]
         [('filename', 'a'), ('scale', '1')]
 
     :param tag: tag name
+    :type tag: str
     :param attrs: (name, value) pairs
+    :type attrs: list[tuple[str, str]]
     :returns: the sorted pairs
+    :rtype: list[tuple[str, str]]
     """
     order = ATTRIBUTE_ORDER.get(tag, [])
 
@@ -266,7 +275,9 @@ def order_attrs(tag: str, attrs: list[tuple[str, str]]) -> list[tuple[str, str]]
         """Sort key of an attribute.
 
         :param item: (name, value) pair
+        :type item: tuple[str, str]
         :returns: (group, position within the group)
+        :rtype: tuple[int, int]
         """
         name = item[0]
         if name.startswith("xmlns"):
@@ -286,7 +297,9 @@ def check_attribute_orders(body: str) -> list[tuple[int, str]]:
     `<!-- nolint -->` / `<!-- nolint: attribute-order -->` at the end of the tag's line skips it.
 
     :param body: formatted text below the root tag
+    :type body: str
     :returns: (line number, message) pairs
+    :rtype: list[tuple[int, str]]
     """
     seen = set()
     problems = []
@@ -327,10 +340,15 @@ def wrap_params(prefix: str, tokens: list[str], col: int, tail: str) -> list[str
         ['  <xacro:macro params="a', '                         b:=1">']
 
     :param prefix: text before the first param, ending with `params="`
+    :type prefix: str
     :param tokens: the params
+    :type tokens: list[str]
     :param col: column at which the tag starts to be continued
+    :type col: int
     :param tail: text after the last param
+    :type tail: str
     :returns: the lines
+    :rtype: list[str]
     """
     cont = " " * (col + len(prefix))
     out = [prefix + tokens[0]] + [cont + tok for tok in tokens[1:]]
@@ -342,8 +360,11 @@ def format_tag(line: str, max_len: int) -> list[str]:
     """A trailing nolint comment does not count for the line length and stays at the end.
 
     :param line: one opening tag, maybe with a trailing nolint comment
+    :type line: str
     :param max_len: maximum line length
+    :type max_len: int
     :returns: the lines of the tag
+    :rtype: list[str]
     """
     code, eol = split_eol(line)
     out = format_tag_code(code, max_len)
@@ -360,8 +381,11 @@ def format_tag_code(line: str, max_len: int) -> list[str]:
     one per line, aligned right behind `params="`.
 
     :param line: one opening tag without comment
+    :type line: str
     :param max_len: maximum line length
+    :type max_len: int
     :returns: the lines of the tag
+    :rtype: list[str]
     """
     m = OPEN_TAG_RE.match(line)
     if not m:

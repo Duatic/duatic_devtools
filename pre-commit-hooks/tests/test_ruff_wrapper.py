@@ -43,8 +43,11 @@ def run(cwd: Path, *args: str) -> subprocess.CompletedProcess[str]:
     """Run `duatic-ruff` in a directory.
 
     :param cwd: working directory, i.e. the root of the repository that is checked
-    :param args: the command line
+    :type cwd: Path
+    :param *args: the command line
+    :type *args: str
     :returns: the finished process, with its output as text
+    :rtype: subprocess.CompletedProcess[str]
     """
     return subprocess.run(["duatic-ruff", *args], cwd=cwd, capture_output=True, text=True)
 

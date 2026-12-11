@@ -51,7 +51,9 @@ def find_packages(roots: Iterable[Path]) -> dict[str, Path]:
 
     :param roots: directories that are searched recursively for `package.xml` files (`build`,
         `install`, `log` and hidden directories are skipped)
+    :type roots: Iterable[Path]
     :returns: package name -> directory (the first one found wins)
+    :rtype: dict[str, Path]
     """
     packages: dict[str, Path] = {}
     for root in roots:
@@ -82,13 +84,13 @@ class ParsedFile:
 
 
 class IncludeIndex:
-    """Macro definitions of a file and of everything it includes, directly or not."""
+    """Macro definitions of a file and of everything it includes, directly or not.
+
+    :param packages: package name -> directory, see `find_packages`
+    :type packages: dict[str, Path]
+    """
 
     def __init__(self, packages: dict[str, Path]) -> None:
-        """Create the index.
-
-        :param packages: package name -> directory, see `find_packages`
-        """
         self.packages = packages
         self._files: dict[Path, ParsedFile] = {}  # cache
 
@@ -96,7 +98,9 @@ class IncludeIndex:
         """The name of a file in messages: `package://<package>/<path inside it>`.
 
         :param path: the file
+        :type path: Path
         :returns: the name, or the path relative to the working directory if it is in no package
+        :rtype: str
         """
         path = path.resolve()
         best = max(
@@ -116,8 +120,11 @@ class IncludeIndex:
         or any other `$(...)` (e.g. `$(arg version)`) depends on values that are not known here.
 
         :param filename: the `filename` attribute of the include
+        :type filename: str
         :param including: the file that contains the include
+        :type including: Path
         :returns: the file, or None if it cannot be resolved statically or does not exist
+        :rtype: Path | None
         """
         if any(name not in self.packages for name in FIND_RE.findall(filename)):
             return None
@@ -134,7 +141,9 @@ class IncludeIndex:
         """The macros of one file and which files it includes (cached).
 
         :param path: the resolved path of the file
+        :type path: Path
         :returns: what the file defines and includes (empty if it cannot be parsed)
+        :rtype: ParsedFile
         """
         if path not in self._files:
             try:
@@ -173,7 +182,9 @@ class IncludeIndex:
         """The file and, directly or not, every file it includes (each once).
 
         :param path: the file to start from
+        :type path: Path
         :returns: what each of these files defines and includes
+        :rtype: list[ParsedFile]
         """
         parsed: list[ParsedFile] = []
         seen: set[Path] = set()
@@ -193,7 +204,9 @@ class IncludeIndex:
         Includes inside `xacro:if` / `unless` are followed too.
 
         :param path: the file
+        :type path: Path
         :returns: macro name -> definitions, from the file and all files it includes
+        :rtype: Registry
         """
         registry: Registry = {}
         for parsed in self._closure(path):
@@ -205,7 +218,9 @@ class IncludeIndex:
         """The macros that each include of a file brings in, directly or through other includes.
 
         :param path: the file
+        :type path: Path
         :returns: (line of the include, its filename, macro name -> definitions) per include
+        :rtype: list[tuple[int, str, Registry]]
         """
         brought = []
         for line, filename, target in self._read(path.resolve()).include_lines:
@@ -222,7 +237,9 @@ class IncludeIndex:
         A `<robot>` with a `name` marks a top-level file, which nobody should include.
 
         :param path: the file
+        :type path: Path
         :returns: one issue per such include
+        :rtype: list[Issue]
         """
         return [
             Issue(
@@ -245,7 +262,9 @@ class IncludeIndex:
         Duplicates within one file are left to `check_duplicates`.
 
         :param path: the file
+        :type path: Path
         :returns: `duplicate-property` / `duplicate-arg` issues
+        :rtype: list[Issue]
         """
         own = path.resolve()
 

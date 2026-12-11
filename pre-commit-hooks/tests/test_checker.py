@@ -24,6 +24,8 @@
 """One test per check code of `check-xacro`: `CASES` holds, for every code, a small package whose
 `main.xacro` triggers it. Each case is run through the CLI (so includes and `$(find ...)` work)."""
 
+from pathlib import Path
+
 import pytest
 from duatic_xacro_hooks import check_xacro
 from duatic_xacro_hooks.checks.codes import CODES
@@ -118,14 +120,19 @@ CASES: dict[str, dict[str, str]] = {
 }
 
 
-def run_case(files: dict[str, str], root, capsys, *options: str) -> list[str]:
+def run_case(files: dict[str, str], root: Path, capsys: pytest.CaptureFixture[str], *options: str) -> list[str]:
     """Write the package, check its main.xacro and return the reported codes.
 
     :param files: path -> text of the files of the package
+    :type files: dict[str, str]
     :param root: directory to write the package to
+    :type root: Path
     :param capsys: pytest output capture
-    :param options: more command line options
+    :type capsys: pytest.CaptureFixture[str]
+    :param *options: more command line options
+    :type *options: str
     :returns: the codes of the reported issues, in order
+    :rtype: list[str]
     """
     package = root / "pkg_a"
     package.mkdir()

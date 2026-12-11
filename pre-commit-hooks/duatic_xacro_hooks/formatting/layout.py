@@ -60,7 +60,9 @@ def indent_of(line: str) -> int:
     """Number of leading whitespace characters.
 
     :param line: one line
+    :type line: str
     :returns: the indentation
+    :rtype: int
     """
     return len(line) - len(line.lstrip())
 
@@ -74,7 +76,9 @@ def join_attrs(pairs: Iterable[tuple[str, str]]) -> str:
         'a="1" b="2"'
 
     :param pairs: (name, value) pairs
+    :type pairs: Iterable[tuple[str, str]]
     :returns: the attributes as text
+    :rtype: str
     """
     return " ".join(f'{n}="{v}"' for n, v in pairs)
 
@@ -88,7 +92,9 @@ def root_start(text: str) -> int:
         33
 
     :param text: content of the file
+    :type text: str
     :returns: the index, 0 if there is no element
+    :rtype: int
     """
     for m in TOKEN_RE.finditer(text):
         if m.group(1):
@@ -105,14 +111,18 @@ def collapse_empty(text: str) -> str:
         '<a x="1"/>'
 
     :param text: XML text
+    :type text: str
     :returns: the text with self-closing tags
+    :rtype: str
     """
 
     def repl(m: re.Match[str]) -> str:
         """Replace an empty element by a self-closing tag; comments and CDATA stay.
 
         :param m: match of an empty element, a comment or CDATA
+        :type m: re.Match[str]
         :returns: the replacement text
+        :rtype: str
         """
         if m.group(1):
             return m.group(1)
@@ -139,7 +149,9 @@ def split_eol(line: str) -> tuple[str, str]:
         ('<a/>', '')
 
     :param line: one line
+    :type line: str
     :returns: (the code, the nolint comment or an empty string)
+    :rtype: tuple[str, str]
     """
     m = EOL_NOLINT_RE.match(line)
     return (m["code"], m["eol"]) if m else (line, "")
@@ -160,8 +172,11 @@ def indent_elements(el: etree._Element, unit: str, level: int = 0) -> None:
     is left untouched. Works for any indent unit, unlike etree.indent / pretty_print.
 
     :param el: element to indent, changed in place
+    :type el: etree._Element
     :param unit: text of one indentation level
+    :type unit: str
     :param level: nesting level of `el`
+    :type level: int
     """
     children = list(el)  # elements, comments and processing instructions
     if not children:
@@ -183,9 +198,13 @@ def parse_error_lines(error: etree.XMLSyntaxError, parser: etree.XMLParser, labe
     """The parser errors of one parse as `label:line:column: parser error: message` lines.
 
     :param error: the exception that was raised
+    :type error: etree.XMLSyntaxError
     :param parser: the parser that was used (its error log is for this parse only)
+    :type parser: etree.XMLParser
     :param label: name of the input
+    :type label: str
     :returns: the error lines
+    :rtype: str
     """
     lines = []
     for entry in parser.error_log:  # this parse only (the exception's log is shared)
@@ -204,9 +223,13 @@ def pretty_print(text: str, indent_size: int, label: str = "<stdin>") -> str:
     declaration (verbatim; there is none in the output if there was none in the input).
 
     :param text: content of the file
+    :type text: str
     :param indent_size: columns per indentation level
+    :type indent_size: int
     :param label: name of the input, used in error messages
+    :type label: str
     :returns: the formatted XML text
+    :rtype: str
     :raises XmlError: `text` is not well-formed XML (including unbound prefixes)
     """
     parser = etree.XMLParser(remove_blank_text=True, strip_cdata=False, resolve_entities=False, encoding="utf-8")

@@ -48,7 +48,9 @@ def parse_strict(text: str) -> tuple[Element | None, list[Issue]]:
     """(root, []) or (None, hard errors). Not well-formed XML and unbound prefixes are errors.
 
     :param text: content of the file
+    :type text: str
     :returns: (root element, []) or (None, hard errors)
+    :rtype: tuple[Element | None, list[Issue]]
     """
     parser = etree.XMLParser(remove_comments=False, encoding="utf-8")
     try:
@@ -87,8 +89,11 @@ def collect_directives(
     Returns (file-level code sets, {line: code sets}, issues about the comments themselves).
 
     :param root: root element of the file
+    :type root: Element
     :param lines: the lines of the file
+    :type lines: list[str]
     :returns: (file-level code sets, {line: code sets}, issues about the comments themselves)
+    :rtype: tuple[list[frozenset[str]], dict[int, list[frozenset[str]]], list[Issue]]
     """
     file_level: list[frozenset[str]] = []
     per_line: dict[int, list[frozenset[str]]] = {}
@@ -98,7 +103,9 @@ def collect_directives(
         """Report the codes of a nolint that no check has, or that cannot be silenced.
 
         :param line: line of the comment
+        :type line: int
         :param codes: codes of the nolint
+        :type codes: frozenset[str]
         """
         for code in sorted(codes - set(CODES) - FORMATTER_CODES):
             issues.append(Issue(line, "nolint-unknown-code", f"nolint names '{code}', which is not a check code"))
@@ -151,7 +158,9 @@ def check_include_find(root: Element) -> list[Issue]:
     A relative path depends on the including file, an absolute one on the machine.
 
     :param root: root element of the file
+    :type root: Element
     :returns: the issues found
+    :rtype: list[Issue]
     """
     return [
         Issue(
@@ -175,7 +184,9 @@ def check_include_placement(root: Element) -> list[Issue]:
     Includes with `${...}` outside of a macro are not checked.
 
     :param root: root element of the file
+    :type root: Element
     :returns: the issues found
+    :rtype: list[Issue]
     """
     issues = []
     for el in elements(root):
@@ -216,7 +227,9 @@ def check_library(root: Element) -> list[Issue]:
     defined by then. Macros and property values are evaluated on use, so they do not.
 
     :param root: root element of the file
+    :type root: Element
     :returns: the issues found
+    :rtype: list[Issue]
     """
     if tag_name(root) != "robot" or root.get("name") is not None:
         return []
@@ -239,7 +252,9 @@ def check_declaration(text: str) -> list[Issue]:
     that must be UTF-8: xacro ignores the declaration and always reads UTF-8.
 
     :param text: content of the file
+    :type text: str
     :returns: the issues found
+    :rtype: list[Issue]
     """
     declaration = re.match(r"\ufeff?<\?xml\s.*?\?>", text, re.S)
     if not declaration:
@@ -270,7 +285,9 @@ def check_mesh_uris(root: Element) -> list[Issue]:
     known here and is skipped.
 
     :param root: root element of the file
+    :type root: Element
     :returns: the issues found
+    :rtype: list[Issue]
     """
     issues = []
     for el in elements(root):
@@ -293,7 +310,9 @@ def check_origins(root: Element) -> list[Issue]:
     """`<origin>` with both `rpy` and `quat_xyzw` (`origin-rotation`).
 
     :param root: root element of the file
+    :type root: Element
     :returns: the issues found
+    :rtype: list[Issue]
     """
     return [
         Issue(el.sourceline, "origin-rotation", "<origin> has both rpy and quat_xyzw")

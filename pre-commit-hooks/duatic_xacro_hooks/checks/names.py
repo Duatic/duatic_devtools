@@ -60,7 +60,9 @@ def extract_exprs(text: str) -> list[str]:
         ["'}' + x"]
 
     :param text: attribute value or text of an element
+    :type text: str
     :returns: the text of every expression
+    :rtype: list[str]
     """
     out: list[str] = []
     i = 0
@@ -97,8 +99,11 @@ def _free(node: ast.AST, bound: frozenset[str], out: set[str]) -> None:
     """Collect the names that an expression reads and does not bind itself.
 
     :param node: AST node of the expression
+    :type node: ast.AST
     :param bound: names bound by the enclosing comprehensions and lambdas
+    :type bound: frozenset[str]
     :param out: set that receives the free names
+    :type out: set[str]
     """
     if isinstance(node, ast.Name):
         if isinstance(node.ctx, ast.Load) and node.id not in bound:
@@ -130,7 +135,9 @@ def free_names(expr: str) -> set[str]:
         ['a', 'c']
 
     :param expr: a Python expression
+    :type expr: str
     :returns: the free names
+    :rtype: set[str]
     """
     try:
         tree = ast.parse(expr.strip(), mode="eval")
@@ -147,7 +154,9 @@ def check_args(root: Element) -> list[Issue]:
     Declarations go at the top of the file (only other args above them), substitutions not inside macros.
 
     :param root: root element of the file
+    :type root: Element
     :returns: the issues found
+    :rtype: list[Issue]
     """
     issues = []
     for el in elements(root):
@@ -194,8 +203,11 @@ def check_unused_params(root: Element, registry: Registry) -> list[Issue]:
     with `^` (`a:=^`) and the call does not set it. A macro that calls an unknown macro or includes a file is skipped.
 
     :param root: root element of the file
+    :type root: Element
     :param registry: macro definitions of all known files
+    :type registry: Registry
     :returns: the issues found
+    :rtype: list[Issue]
     """
     issues = []
     for macro in (el for el in elements(root) if tag_name(el) == "xacro:macro"):

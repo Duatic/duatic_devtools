@@ -46,7 +46,9 @@ def mark_eol_comments(src: str) -> str:
     line are not tagged: they belong to it.
 
     :param src: content of the file
+    :type src: str
     :returns: the text with the marked comments
+    :rtype: str
     """
     start = root_start(src)
 
@@ -54,7 +56,9 @@ def mark_eol_comments(src: str) -> str:
         """Mark a comment that follows other content on its line (not above the root tag).
 
         :param m: match of a comment or other token
+        :type m: re.Match[str]
         :returns: the replacement text
+        :rtype: str
         """
         if m.group(1) or m.start() < start:
             return m.group(0)
@@ -87,6 +91,7 @@ def place_eol_comments(lines: list[str]) -> None:
         ['<!-- note -->', '<a/>  <!-- nolint: b, x -->']
 
     :param lines: lines of the formatted text, changed in place
+    :type lines: list[str]
     """
     marker = "<!--" + EOL_MARKER
 
@@ -152,6 +157,7 @@ def collapse_comment_only(lines: list[str]) -> None:
         ['<r>', '  <!-- x -->', '  <a/>', '</r>']
 
     :param lines: lines of the body, one element per line, changed in place
+    :type lines: list[str]
     """
     changed = True
     while changed:
@@ -195,7 +201,9 @@ def comment_ranges(lines: list[str]) -> list[tuple[int, int]]:
         [(1, 1), (2, 4)]
 
     :param lines: lines of the text
+    :type lines: list[str]
     :returns: the (first line, last line) pairs
+    :rtype: list[tuple[int, int]]
     """
     ranges = []
     i = 0
@@ -226,8 +234,11 @@ def comment_block_start(lines: list[str], idx: int) -> int:
         1
 
     :param lines: lines of the text
+    :type lines: list[str]
     :param idx: index of the line below the comments
+    :type idx: int
     :returns: the index of the first comment line, or `idx`
+    :rtype: int
     """
     end_to_start = {e: s for s, e in comment_ranges(lines)}
     while idx - 1 in end_to_start:
@@ -244,8 +255,11 @@ def reformat_comments(lines: list[str], size: int, max_len: int) -> None:
     kept, lines are never joined. Tabs are expanded, trailing whitespace is removed.
 
     :param lines: lines of the text, changed in place
+    :type lines: list[str]
     :param size: columns per indentation level
+    :type size: int
     :param max_len: maximum line length
+    :type max_len: int
     """
     for s, e in reversed(comment_ranges(lines)):
         first = lines[s].rstrip()
@@ -302,7 +316,9 @@ def macro_call_name(line: str) -> str | None:
         True
 
     :param line: one line of the body
+    :type line: str
     :returns: the macro name, or None
+    :rtype: str | None
     """
     m = re.match(r"\s*<xacro:([\w.-]+)", line)
     return m.group(1) if m and is_macro_call(f"xacro:{m.group(1)}") else None
@@ -321,7 +337,9 @@ def ends_macro_call(line: str) -> str | None:
         True
 
     :param line: one line of the body
+    :type line: str
     :returns: the macro name, or None
+    :rtype: str | None
     """
     line = split_eol(line)[0]
     m = re.match(r"\s*</xacro:([\w.-]+)>$", line)
@@ -334,7 +352,9 @@ def is_macro_def_start(line: str) -> bool:
     """Whether the line opens an `xacro:macro` definition.
 
     :param line: one line of the body
+    :type line: str
     :returns: True if it does
+    :rtype: bool
     """
     return re.match(r"\s*<xacro:macro[\s>]", line) is not None
 
@@ -353,7 +373,9 @@ def opens_scope(line: str) -> bool:
         (True, False, False)
 
     :param line: one line of the body
+    :type line: str
     :returns: True if it does
+    :rtype: bool
     """
     tag = split_eol(line)[0].strip()
     m = OPEN_TAG_NAME_RE.match(tag)
@@ -371,8 +393,11 @@ def preserved_end(lines: list[str], start: int) -> int:
         3
 
     :param lines: lines of the body
+    :type lines: list[str]
     :param start: index of the line with the opening tag
+    :type start: int
     :returns: the index of the closing line
+    :rtype: int
     """
     name = re.escape(OPEN_TAG_NAME_RE.match(lines[start].lstrip()).group(1))  # type: ignore[union-attr]
     depth = 0
@@ -396,9 +421,12 @@ def block_spacing(lines: list[str], in_comment: set[int]) -> tuple[set[int], set
     the opening and above the closing tag.
 
     :param lines: lines of the body, one element per line
+    :type lines: list[str]
     :param in_comment: indexes of the comment lines
+    :type in_comment: set[int]
     :returns: (lines that get a blank above, those where it is forced even right behind an opening
         tag, the child lines of these scopes)
+    :rtype: tuple[set[int], set[int], set[int]]
     """
     above: set[int] = set()
     forced: set[int] = set()
@@ -409,7 +437,9 @@ def block_spacing(lines: list[str], in_comment: set[int]) -> tuple[set[int], set
         """Add the blank lines of a scope whose closing tag is on line `closing`.
 
         :param scope: (indent, tag, child lines) of the scope
+        :type scope: tuple[int, str, list[int]]
         :param closing: index of the line with its closing tag, if it has one
+        :type closing: int | None
         """
         _, tag, kids = scope
         if tag not in BLOCK_SCOPES and tag != "robot":
@@ -454,10 +484,15 @@ def format_body(text: str, max_len: int, indent_size: int = 2, indent_type: str 
     """Format everything below the root tag: blank lines, macro calls, comments and tag wrapping.
 
     :param text: XML text with one element per line, starting at the root tag
+    :type text: str
     :param max_len: maximum line length
+    :type max_len: int
     :param indent_size: columns per indentation level
+    :type indent_size: int
     :param indent_type: `space` or `tab`
+    :type indent_type: str
     :returns: the formatted text
+    :rtype: str
     """
     lines = collapse_empty(text).splitlines()
     if not lines:
@@ -513,6 +548,7 @@ def format_body(text: str, max_len: int, indent_size: int = 2, indent_type: str 
         """Add a blank line unless the last one is blank or opens a parent tag.
 
         :param force: also add it right behind an opening parent tag
+        :type force: bool
         """
         if out and out[-1][0].strip() and (force or not after_container):
             out.append(("", 0))

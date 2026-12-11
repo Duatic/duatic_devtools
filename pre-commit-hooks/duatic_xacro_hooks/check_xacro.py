@@ -71,13 +71,20 @@ def check_text(
     """Run all checks on the text of one xacro file.
 
     :param text: content of the file
+    :type text: str
     :param disable: codes of the checks to skip
+    :type disable: Sequence[str]
     :param macros: macro definitions of other files (see `load_registry`), used to check macro calls
+    :type macros: Registry | None
     :param path: name of the file, stored in the macro definitions
+    :type path: str
     :param brought: (line, filename, macros) of each include of the file, used to find duplicate macros
+    :type brought: Sequence[tuple[int, str, Registry]]
     :param extra: issues found outside of the text (e.g. in the files it includes), still subject to
         `nolint` and `disable`
+    :type extra: Sequence[Issue]
     :returns: the issues, sorted by line and code
+    :rtype: list[Issue]
     """
     root, errors = parse_strict(text)
     if root is None:
@@ -110,7 +117,9 @@ def check_text(
         """Whether the issue is silenced by a file-level or a line-level `nolint`.
 
         :param issue: the issue to test
+        :type issue: Issue
         :returns: True if it is silenced
+        :rtype: bool
         """
         return any(suppresses(codes, issue.code) for codes in file_level + per_line.get(issue.line, []))
 
@@ -125,6 +134,7 @@ def build_parser() -> argparse.ArgumentParser:
     """Command line parser of `check-xacro`.
 
     :returns: the parser
+    :rtype: argparse.ArgumentParser
     """
     parser = argparse.ArgumentParser(
         prog="check-xacro",
@@ -147,7 +157,9 @@ def main(argv: list[str] | None = None) -> int:
     """Entry point of `check-xacro`.
 
     :param argv: arguments (default: `sys.argv`)
+    :type argv: list[str] | None
     :returns: exit code: 1 if anything was reported, else 0
+    :rtype: int
     """
     parser = build_parser()
     args = parser.parse_args(argv)

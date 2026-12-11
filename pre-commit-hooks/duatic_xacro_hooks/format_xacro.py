@@ -49,13 +49,20 @@ def format_text(
 ) -> tuple[str, list[str]]:
     """Format the text of a xacro file. Everything above the root tag (the header) is kept as written.
 
+    Raises `XmlError` (from `pretty_print`) if `src` is not well-formed XML.
+
     :param src: content of the file
+    :type src: str
     :param max_line_length: maximum line length
+    :type max_line_length: int
     :param indent_size: columns per indentation level
+    :type indent_size: int
     :param indent_type: `space` or `tab`
+    :type indent_type: str
     :param label: name of the input, used in error messages and warnings
+    :type label: str
     :returns: (formatted text, warnings as `label:line: warning: ...`)
-    :raises XmlError: `src` is not well-formed XML
+    :rtype: tuple[str, list[str]]
     """
     # eol comments are marked first so that re-indenting does not move them
     xml = pretty_print(mark_eol_comments(src), indent_size, label)
@@ -77,6 +84,7 @@ def build_parser() -> argparse.ArgumentParser:
     """Command line parser of `format-xacro`.
 
     :returns: the parser
+    :rtype: argparse.ArgumentParser
     """
     parser = argparse.ArgumentParser(
         prog="format-xacro",
@@ -101,7 +109,9 @@ def main(argv: list[str] | None = None) -> int:
     """Entry point of `format-xacro`.
 
     :param argv: arguments (default: `sys.argv`)
+    :type argv: list[str] | None
     :returns: exit code: 0 ok, 1 `--check` would reformat a file, 2 a file could not be formatted
+    :rtype: int
     """
     parser = build_parser()
     args = parser.parse_args(argv)

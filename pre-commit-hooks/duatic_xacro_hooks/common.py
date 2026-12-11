@@ -52,7 +52,9 @@ def is_macro_call(tag: str) -> bool:
         (True, False, False)
 
     :param tag: tag name as `xacro:name` or the plain name
+    :type tag: str
     :returns: True for a macro call
+    :rtype: bool
     """
     return tag.startswith("xacro:") and tag[len("xacro:") :] not in XACRO_BUILTINS
 
@@ -82,7 +84,9 @@ def parse_nolint(comment_text: str) -> tuple[bool, frozenset[str]]:
         False
 
     :param comment_text: text between `<!--` and `-->`
+    :type comment_text: str
     :returns: (is a nolint comment, codes); no codes means all checks
+    :rtype: tuple[bool, frozenset[str]]
     """
     m = NOLINT_RE.match(comment_text)
     if not m:
@@ -102,8 +106,11 @@ def suppresses(codes: frozenset[str], code: str) -> bool:
         False
 
     :param codes: codes of the nolint (none: all)
+    :type codes: frozenset[str]
     :param code: code of the check
+    :type code: str
     :returns: True if it does
+    :rtype: bool
     """
     return not codes or code in codes
 
@@ -112,7 +119,9 @@ def _parse_params(params: str | None) -> list[tuple[str, str, str]]:
     """Split the `params` attribute of a macro the way xacro does (`parse_macro_arg`).
 
     :param params: value of the attribute (may be None)
+    :type params: str | None
     :returns: (name, operator, default) per param; operator and default are empty without a default
+    :rtype: list[tuple[str, str, str]]
     """
     out: list[tuple[str, str, str]] = []
     rest = params or ""
@@ -150,7 +159,9 @@ def split_params(params: str | None) -> list[str]:
         ['a:=$(find', 'p)/x', 'b']
 
     :param params: value of the attribute (may be None)
+    :type params: str | None
     :returns: the params as written, without spaces around `:=`
+    :rtype: list[str]
     """
     return [name + op + default for name, op, default in _parse_params(params)]
 
@@ -170,7 +181,9 @@ def canonical_params(params: str | None) -> list[str]:
         ['a:=${x == 1}', 'b']
 
     :param params: value of the attribute (may be None)
+    :type params: str | None
     :returns: the params, each with `:=` for its default
+    :rtype: list[str]
     """
     return [name + (":=" if op else "") + default for name, op, default in _parse_params(params)]
 
@@ -179,7 +192,9 @@ def display_path(path: Path) -> str:
     """The path of a file as shown in messages: relative to the working directory if it is below it.
 
     :param path: the file
+    :type path: Path
     :returns: the relative path, or the path as given
+    :rtype: str
     """
     resolved = path.resolve()
     cwd = Path.cwd()
@@ -194,12 +209,10 @@ def read_utf8(path: Path) -> tuple[bytes, str]:
     """The content of a file as bytes and as text.
 
     :param path: the file to read
+    :type path: Path
     :returns: the raw bytes and the decoded text
+    :rtype: tuple[bytes, str]
     :raises UnreadableFile: if the file cannot be read or is not UTF-8 (xacro reads only UTF-8)
-
-    :param path: the file to read
-    :returns: the raw bytes and the decoded text
-    :raises UnreadableFile: the file cannot be read or is not UTF-8 (xacro reads only UTF-8)
     """
     try:
         raw = path.read_bytes()

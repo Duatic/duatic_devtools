@@ -57,6 +57,7 @@ def packaged_config() -> Path:
     """Locate the ``ruff.toml`` that was installed together with this package.
 
     :returns: path of the installed file, which is the one of the hook's revision
+    :rtype: Path
     """
     dist = distribution("duatic-devtools-hooks")
     entry = next(p for p in dist.files or [] if p.name == CONFIG)
@@ -73,6 +74,7 @@ def main() -> int:
 
     :returns: the exit code of ruff, or 1 if the config was installed or changed, so that the user
         stages it; 2 if ruff cannot be run or the subcommand is missing (nothing is installed then)
+    :rtype: int
     """
     subcommand, options = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
     if subcommand not in SUBCOMMANDS:
