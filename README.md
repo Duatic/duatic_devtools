@@ -25,8 +25,8 @@ archive serves every ROS distro built for that Ubuntu.
 
 ## formatting
 
-`.pre-commit-config.yaml` defines the hooks every repository runs. Python is formatted by `black`
-at 100 columns, with `flake8` ignoring what black already decides. Line endings are LF and tabs are
+`.pre-commit-config.yaml` defines the hooks every repository runs. Python is linted and formatted by `ruff`
+at 120 columns (rules in `ruff.toml`). Line endings are LF and tabs are
 replaced by spaces.
 
 This repository exports these hooks with their options in `.pre-commit-hooks.yaml`, so other
@@ -50,7 +50,6 @@ repos:
       - id: end-of-file-fixer
       - id: mixed-line-ending
       - id: trailing-whitespace
-      - id: check-byte-order-marker  # deprecated upstream, use fix-byte-order-marker
       - id: fix-byte-order-marker
       - id: remove-tabs
       - id: codespell
@@ -59,11 +58,10 @@ repos:
       - id: hadolint-docker  # needs docker
       # Python and docs
       - id: check-ast
-      - id: check-docstring-first
       - id: debug-statements
-      - id: pyupgrade
-      - id: black
-      - id: flake8
+      - id: ruff-check  # replaces flake8 and pyupgrade
+      - id: ruff-format  # replaces black
+      - id: pydoclint  # Sphinx docstring sections
       - id: doc8
       # C++ and CMake (the ament hooks need a ROS installation and run on commit only)
       - id: clang-format
@@ -72,7 +70,7 @@ repos:
       - id: ament_lint_cmake
 ```
 
-Every hook ships with entry arguments that enforce the Duatic style (the black line length, LF line endings, the C++ style).
+Every hook ships with entry arguments that enforce the Duatic style (the Python line length, LF line endings, the C++ style).
 A repository can still override them by overriding `args` (or `entry`; discouraged) in its own `.pre-commit-config.yaml`.
 The header of `.pre-commit-hooks.yaml` shows how.
 
@@ -85,6 +83,11 @@ same style. The hook also runs when `.clang-format` or `.pre-commit-config.yaml`
 updates the file, and a local edit is reverted. It overwrites an existing `.clang-format` and fails
 once when it does, to allow staging the file. The hook always formats with the packaged style, so a
 `.clang-format` in a subdirectory is ignored, on purpose, to enforce one common style.
+
+`ruff.toml` holds the Python lint rules and is handled exactly like `.clang-format`: the `ruff-check`
+hook installs the one of its `rev` into the repository root (overwriting and failing once, to allow
+staging it) and always lints with it, so a `ruff.toml`, `setup.cfg` or `.flake8` of the repository is
+ignored. It also replaces the repositories' `pydocstyle` hooks (pep257 convention, no missing-docstring rules).
 
 To change a hook, edit `.pre-commit-config.yaml`, run `pre-commit-hooks/generate_hooks.py` (needs
 `pip install -e '.[dev]'`) and commit both files. CI fails if they disagree.

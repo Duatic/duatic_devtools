@@ -47,8 +47,11 @@ def run_hook(module: str, path: Path) -> subprocess.CompletedProcess[str]:
     """Run `python -m duatic_xacro_hooks.<module> <path>` the way the hook entry does.
 
     :param module: `format_xacro` or `check_xacro`
+    :type module: str
     :param path: the file
+    :type path: Path
     :returns: the finished process, with its output as text
+    :rtype: subprocess.CompletedProcess[str]
     """
     env = {**os.environ, "PYTHONPATH": str(HOOKS_DIR)}
     return subprocess.run(

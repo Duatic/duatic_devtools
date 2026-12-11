@@ -38,9 +38,13 @@ def run_formatter(name: str, src: bytes, work: Path) -> bytes:
     """Format `src` the way the hook does (on a file) and return the result.
 
     :param name: name of the case, selects the options
+    :type name: str
     :param src: bytes of the file
+    :type src: bytes
     :param work: scratch directory
+    :type work: Path
     :returns: bytes of the file after formatting
+    :rtype: bytes
     """
     path = work / f"{name}.xacro"
     path.write_bytes(src)

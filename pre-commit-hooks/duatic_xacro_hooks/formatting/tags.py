@@ -27,9 +27,8 @@ from __future__ import annotations
 
 import re
 
-from duatic_xacro_hooks.formatting.layout import ATTR_RE, NAME, OPEN_TAG_RE, join_attrs, split_eol
 from duatic_xacro_hooks.common import canonical_params, is_macro_call, parse_nolint, suppresses
-
+from duatic_xacro_hooks.formatting.layout import ATTR_RE, NAME, OPEN_TAG_RE, join_attrs, split_eol
 
 # Attribute order per tag (checked against urdfdom and xacro). Attributes not listed follow the
 # listed ones in their original order; `size` is always last, `xmlns*` behind everything.
@@ -151,7 +150,9 @@ def pad_operators(value: str) -> str:
         '${a &gt;= 1}'
 
     :param value: attribute value, with its whitespace already collapsed
+    :type value: str
     :returns: the value with padded operators
+    :rtype: str
     """
     out = []
     i = 0
@@ -205,7 +206,9 @@ def normalize_number(token: str) -> str | None:
         True
 
     :param token: one whitespace-free token
+    :type token: str
     :returns: the normalised number, or None if the token is not a plain number
+    :rtype: str | None
     """
     m = PLAIN_NUMBER_RE.match(token)
     if not m or not (m[2] or m[3]):
@@ -220,6 +223,7 @@ def normalize_number(token: str) -> str | None:
 
 def normalize_numbers(value: str) -> str:
     """Normalise a whitespace separated list of plain numbers (single spaces in between).
+
     Numbers with an exponent are kept, anything else (`${x}`, words) leaves the value untouched.
 
     Examples::
@@ -230,7 +234,9 @@ def normalize_numbers(value: str) -> str:
         '${x} 1.0'
 
     :param value: attribute value
+    :type value: str
     :returns: the normalised value, or the value unchanged if it is not only numbers
+    :rtype: str
     """
     tokens = value.split()
     out = []
@@ -246,7 +252,10 @@ def normalize_numbers(value: str) -> str:
 
 
 def order_attrs(tag: str, attrs: list[tuple[str, str]]) -> list[tuple[str, str]]:
-    """Sort attributes: listed ones in the defined order, then unlisted ones in their original order, then `size`, then `xmlns:*`.
+    """Sort the attributes.
+
+    Listed ones come in the defined order, then unlisted ones in their original order, then `size`,
+    then `xmlns:*`.
 
     Examples::
 
@@ -254,8 +263,11 @@ def order_attrs(tag: str, attrs: list[tuple[str, str]]) -> list[tuple[str, str]]
         [('filename', 'a'), ('scale', '1')]
 
     :param tag: tag name
+    :type tag: str
     :param attrs: (name, value) pairs
+    :type attrs: list[tuple[str, str]]
     :returns: the sorted pairs
+    :rtype: list[tuple[str, str]]
     """
     order = ATTRIBUTE_ORDER.get(tag, [])
 
@@ -263,7 +275,9 @@ def order_attrs(tag: str, attrs: list[tuple[str, str]]) -> list[tuple[str, str]]
         """Sort key of an attribute.
 
         :param item: (name, value) pair
+        :type item: tuple[str, str]
         :returns: (group, position within the group)
+        :rtype: tuple[int, int]
         """
         name = item[0]
         if name.startswith("xmlns"):
@@ -278,11 +292,14 @@ def order_attrs(tag: str, attrs: list[tuple[str, str]]) -> list[tuple[str, str]]
 
 
 def check_attribute_orders(body: str) -> list[tuple[int, str]]:
-    """Tags with more than one attribute but no defined attribute order (first use per tag).
+    """Find tags with more than one attribute but no defined attribute order (first use per tag).
+
     `<!-- nolint -->` / `<!-- nolint: attribute-order -->` at the end of the tag's line skips it.
 
     :param body: formatted text below the root tag
+    :type body: str
     :returns: (line number, message) pairs
+    :rtype: list[tuple[int, str]]
     """
     seen = set()
     problems = []
@@ -312,8 +329,10 @@ def check_attribute_orders(body: str) -> list[tuple[int, str]]:
 
 
 def wrap_params(prefix: str, tokens: list[str], col: int, tail: str) -> list[str]:
-    """One param per line, all aligned below each other, right behind the opening quote of
-    `params="`, i.e. at col + len(prefix).
+    """Put one param per line.
+
+    All are aligned below each other, right behind the opening quote of `params="`, i.e. at
+    col + len(prefix).
 
     Examples::
 
@@ -321,10 +340,15 @@ def wrap_params(prefix: str, tokens: list[str], col: int, tail: str) -> list[str
         ['  <xacro:macro params="a', '                         b:=1">']
 
     :param prefix: text before the first param, ending with `params="`
+    :type prefix: str
     :param tokens: the params
+    :type tokens: list[str]
     :param col: column at which the tag starts to be continued
+    :type col: int
     :param tail: text after the last param
+    :type tail: str
     :returns: the lines
+    :rtype: list[str]
     """
     cont = " " * (col + len(prefix))
     out = [prefix + tokens[0]] + [cont + tok for tok in tokens[1:]]
@@ -336,8 +360,11 @@ def format_tag(line: str, max_len: int) -> list[str]:
     """A trailing nolint comment does not count for the line length and stays at the end.
 
     :param line: one opening tag, maybe with a trailing nolint comment
+    :type line: str
     :param max_len: maximum line length
+    :type max_len: int
     :returns: the lines of the tag
+    :rtype: list[str]
     """
     code, eol = split_eol(line)
     out = format_tag_code(code, max_len)
@@ -347,14 +374,18 @@ def format_tag(line: str, max_len: int) -> list[str]:
 
 
 def format_tag_code(line: str, max_len: int) -> list[str]:
-    """Order the attributes and normalise macro params (single spaces). If the tag is too long, keep the first attribute on
-    the tag line and put every further attribute on its own line, aligned with the first.
-    The params of a macro with more than one param always get one per line, aligned right behind
-    `params="`.
+    """Order the attributes and normalise macro params (single spaces).
+
+    If the tag is too long, keep the first attribute on the tag line and put every further attribute
+    on its own line, aligned with the first. The params of a macro with more than one param always get
+    one per line, aligned right behind `params="`.
 
     :param line: one opening tag without comment
+    :type line: str
     :param max_len: maximum line length
+    :type max_len: int
     :returns: the lines of the tag
+    :rtype: list[str]
     """
     m = OPEN_TAG_RE.match(line)
     if not m:
@@ -365,9 +396,7 @@ def format_tag_code(line: str, max_len: int) -> list[str]:
 
     # macro params separated by single spaces
     if is_macro:
-        attr_list = [
-            (n, " ".join(canonical_params(v)) if n == "params" else v) for n, v in attr_list
-        ]
+        attr_list = [(n, " ".join(canonical_params(v)) if n == "params" else v) for n, v in attr_list]
 
     # attributes of macro calls keep the author's order
     if not is_macro_call(name):
@@ -378,11 +407,7 @@ def format_tag_code(line: str, max_len: int) -> list[str]:
     attr_list = [
         (
             n,
-            (
-                normalize_numbers(v)
-                if n in numeric
-                else WHITESPACE_RE.sub(lambda m: m.group(1) or " ", v)
-            ),
+            (normalize_numbers(v) if n in numeric else WHITESPACE_RE.sub(lambda m: m.group(1) or " ", v)),
         )
         for n, v in attr_list
     ]
@@ -391,9 +416,7 @@ def format_tag_code(line: str, max_len: int) -> list[str]:
     attr_list = [(n, pad_operators(v)) for n, v in attr_list]
 
     # fits on one line (a macro with several params always puts them below each other)
-    several_params = is_macro and any(
-        n == "params" and len(canonical_params(v)) > 1 for n, v in attr_list
-    )
+    several_params = is_macro and any(n == "params" and len(canonical_params(v)) > 1 for n, v in attr_list)
     single = f"{indent}<{name} " + " ".join(f'{n}="{v}"' for n, v in attr_list) + end
     if len(single) <= max_len and not several_params:
         return [single]

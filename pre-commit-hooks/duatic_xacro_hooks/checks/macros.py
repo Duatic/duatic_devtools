@@ -35,11 +35,11 @@ from lxml import etree
 
 from duatic_xacro_hooks.checks.model import (
     Issue,
-    has_unseen_code,
     MacroDef,
     children,
     elements,
     enclosing_macro,
+    has_unseen_code,
     parse_params,
     tag_name,
 )
@@ -52,13 +52,15 @@ if TYPE_CHECKING:
 
 
 def is_skipped_dir(d: str) -> bool:
-    """Is a directory one that never holds sources?
+    """Whether a directory is one that never holds sources.
 
     Copies in build or install spaces, virtual environments and caches would be duplicates.
 
     :param d: the name of the directory
+    :type d: str
     :returns: True if it matches one of the patterns: hidden, `*build*`, `install`, `log`,
         `*cache*`, `*.egg-info`, `node_modules`, `site-packages`, `venv`
+    :rtype: bool
     """
     patterns: tuple[str, ...] = (".*", "*build*", "install", "log", "*cache*", "*.egg-info")
     patterns += ("node_modules", "site-packages", "venv")
@@ -70,7 +72,9 @@ def iter_xacro_files(directory: Path) -> Iterator[Path]:
     """All `*.xacro` below directory (sorted), without build / install / hidden directories.
 
     :param directory: directory to search
-    :returns: the files
+    :type directory: Path
+    :yields: the files
+    :ytype: Path
     """
     for root, dirs, names in os.walk(directory):
         dirs[:] = sorted(d for d in dirs if not is_skipped_dir(d))
@@ -83,8 +87,11 @@ def load_registry(paths: Iterable[Path], registry: Registry | None = None) -> Re
     """Macro definitions of files / directories (recursively `*.xacro`).
 
     :param paths: files or directories
+    :type paths: Iterable[Path]
     :param registry: registry to extend (default: a new one)
+    :type registry: Registry | None
     :returns: the registry
+    :rtype: Registry
     """
     registry = {} if registry is None else registry
 
@@ -107,9 +114,13 @@ def collect_macros(root: Element, registry: Registry | None = None, path: str = 
     """macro name -> list of MacroDef (a definition seen twice, same path and line, counts once).
 
     :param root: root element of the file
+    :type root: Element
     :param registry: registry to extend (default: a new one)
+    :type registry: Registry | None
     :param path: name of the file, stored in the definitions
+    :type path: str
     :returns: the registry
+    :rtype: Registry
     """
     registry = {} if registry is None else registry
     for el in elements(root):
@@ -129,18 +140,18 @@ def check_duplicates(
     """Macros, properties, args and includes that are defined more than once (`duplicate-*`).
 
     :param root: root element of the file
+    :type root: Element
     :param brought: (line, filename, macros) of each include of the file, see `brought_macros`
+    :type brought: Sequence[tuple[int, str, Registry]]
     :param path: name of the file, stored in the macro definitions
+    :type path: str
     :returns: the issues found
+    :rtype: list[Issue]
     """
     issues = []
 
     # macros: two of this file are both reported
-    own = [
-        (el.sourceline, el.get("name"))
-        for el in elements(root)
-        if tag_name(el) == "xacro:macro" and el.get("name")
-    ]
+    own = [(el.sourceline, el.get("name")) for el in elements(root) if tag_name(el) == "xacro:macro" and el.get("name")]
     for line, name in own:
         issues += [
             Issue(
@@ -175,8 +186,7 @@ def check_duplicates(
                     Issue(
                         line,
                         "duplicate-macro",
-                        f"{before[0]}:{before[1]} and {here[0]}:{here[1]} "
-                        f"both define macro '{name}'{importer}",
+                        f"{before[0]}:{before[1]} and {here[0]}:{here[1]} both define macro '{name}'{importer}",
                     )
                 )
 
@@ -193,7 +203,7 @@ def check_duplicates(
         stop = scope if scope is not None else root
         if any(
             tag_name(anc) in ("xacro:if", "xacro:unless")
-            for anc in takewhile(lambda anc: anc is not stop, el.iterancestors())
+            for anc in takewhile(lambda anc, top=stop: anc is not top, el.iterancestors())
         ):
             continue
 
@@ -248,11 +258,14 @@ EMPTY_BLOCK_TAGS = {"robot", "xacro:macro", "xacro:if", "xacro:unless"}
 
 
 def check_empty_blocks(root: Element) -> list[Issue]:
-    """The robot, macros, `xacro:if` and `xacro:unless` without any element in their body (`empty-block`).
-    Comments do not count as content.
+    """Find elements without any element in their body (`empty-block`).
+
+    The robot, macros, `xacro:if` and `xacro:unless` are checked. Comments do not count as content.
 
     :param root: root element of the file
+    :type root: Element
     :returns: the issues found
+    :rtype: list[Issue]
     """
     issues = []
     for el in elements(root):
@@ -270,8 +283,11 @@ def check_blocks(root: Element, registry: Registry) -> list[Issue]:
     a file: that code may insert it (xacro scopes dynamically).
 
     :param root: root element of the file
+    :type root: Element
     :param registry: macro definitions of all known files
+    :type registry: Registry
     :returns: the issues found
+    :rtype: list[Issue]
     """
     issues = []
     for macro in (el for el in elements(root) if tag_name(el) == "xacro:macro"):
@@ -317,9 +333,7 @@ def check_blocks(root: Element, registry: Registry) -> list[Issue]:
         if has_unseen_code(macro, registry):
             continue
         inserted = {  # `*name` is tolerated here: xacro itself rejects it when expanded
-            (el.get("name") or "").lstrip("*")
-            for el in elements(macro)
-            if tag_name(el) == "xacro:insert_block"
+            (el.get("name") or "").lstrip("*") for el in elements(macro) if tag_name(el) == "xacro:insert_block"
         }
         for p in params:
             if p.kind != "value" and p.name not in inserted:
@@ -337,8 +351,11 @@ def check_calls(root: Element, registry: Registry) -> list[Issue]:
     """Calls of known macros: attributes must be value params, elements must be block params.
 
     :param root: root element of the file
+    :type root: Element
     :param registry: macro definitions of all known files
+    :type registry: Registry
     :returns: the issues found
+    :rtype: list[Issue]
     """
     issues = []
     for call in elements(root):
@@ -363,9 +380,7 @@ def check_calls(root: Element, registry: Registry) -> list[Issue]:
         # value params without default must be set
         for param in params:
             if param.required and param.name not in call.attrib:
-                message = (
-                    f"call of macro '{macro_name}' lacks the param '{param.name}' (no default)"
-                )
+                message = f"call of macro '{macro_name}' lacks the param '{param.name}' (no default)"
                 issues.append(Issue(call.sourceline, "missing-param", message))
 
         # child elements are the blocks; directives among them make the count unknowable
@@ -395,8 +410,6 @@ def check_calls(root: Element, registry: Registry) -> list[Issue]:
 
         # elements behind the last block param
         for extra in kids[len(blocks) :]:
-            message = (
-                f"<{tag_name(extra)}> is an extra block: macro '{macro_name}' has no param for it"
-            )
+            message = f"<{tag_name(extra)}> is an extra block: macro '{macro_name}' has no param for it"
             issues.append(Issue(extra.sourceline, "extra-block", message))
     return issues

@@ -28,9 +28,6 @@ import re
 import sys
 from pathlib import Path
 
-from duatic_xacro_hooks.formatting.body import format_body, mark_eol_comments
-from duatic_xacro_hooks.formatting.layout import XmlError, pretty_print, root_start
-from duatic_xacro_hooks.formatting.tags import ATTRIBUTE_ORDER, check_attribute_orders
 from duatic_xacro_hooks.common import (
     UnreadableFile,
     display_path,
@@ -38,24 +35,34 @@ from duatic_xacro_hooks.common import (
     read_utf8,
     suppresses,
 )
+from duatic_xacro_hooks.formatting.body import format_body, mark_eol_comments
+from duatic_xacro_hooks.formatting.layout import XmlError, pretty_print, root_start
+from duatic_xacro_hooks.formatting.tags import ATTRIBUTE_ORDER, check_attribute_orders
 
 
 def format_text(
     src: str,
-    max_line_length: int = 100,
+    max_line_length: int = 120,
     indent_size: int = 2,
     indent_type: str = "space",
     label: str = "<stdin>",
 ) -> tuple[str, list[str]]:
     """Format the text of a xacro file. Everything above the root tag (the header) is kept as written.
 
+    Raises `XmlError` (from `pretty_print`) if `src` is not well-formed XML.
+
     :param src: content of the file
+    :type src: str
     :param max_line_length: maximum line length
+    :type max_line_length: int
     :param indent_size: columns per indentation level
+    :type indent_size: int
     :param indent_type: `space` or `tab`
+    :type indent_type: str
     :param label: name of the input, used in error messages and warnings
+    :type label: str
     :returns: (formatted text, warnings as `label:line: warning: ...`)
-    :raises XmlError: `src` is not well-formed XML
+    :rtype: tuple[str, list[str]]
     """
     # eol comments are marked first so that re-indenting does not move them
     xml = pretty_print(mark_eol_comments(src), indent_size, label)
@@ -67,14 +74,9 @@ def format_text(
     header_nolints = (  # nolint comments above the root tag
         parse_nolint(m.group(1)) for m in re.finditer(r"<!--(.*?)-->", src[: root_start(src)], re.S)
     )
-    if not any(
-        is_nolint and suppresses(codes, "attribute-order") for is_nolint, codes in header_nolints
-    ):
+    if not any(is_nolint and suppresses(codes, "attribute-order") for is_nolint, codes in header_nolints):
         offset = header.count("\n")
-        warnings = [
-            f"{label}:{lineno + offset}: warning: {msg}"
-            for lineno, msg in check_attribute_orders(body)
-        ]
+        warnings = [f"{label}:{lineno + offset}: warning: {msg}" for lineno, msg in check_attribute_orders(body)]
     return header + body, warnings
 
 
@@ -82,19 +84,17 @@ def build_parser() -> argparse.ArgumentParser:
     """Command line parser of `format-xacro`.
 
     :returns: the parser
+    :rtype: argparse.ArgumentParser
     """
     parser = argparse.ArgumentParser(
         prog="format-xacro",
         description=(
-            "Format xacro files in place. Exit code: 0 ok, 1 --check would reformat, "
-            "2 a file could not be formatted."
+            "Format xacro files in place. Exit code: 0 ok, 1 --check would reformat, 2 a file could not be formatted."
         ),
     )
     parser.add_argument("files", nargs="+", type=Path)
-    parser.add_argument(
-        "--check", action="store_true", help="change nothing, exit 1 if a file would be reformatted"
-    )
-    parser.add_argument("--max-line-length", type=int, default=100)
+    parser.add_argument("--check", action="store_true", help="change nothing, exit 1 if a file would be reformatted")
+    parser.add_argument("--max-line-length", type=int, default=120)
     parser.add_argument("--indent-type", choices=["space", "tab"], default="space")
     parser.add_argument(
         "--indent-size",
@@ -109,7 +109,9 @@ def main(argv: list[str] | None = None) -> int:
     """Entry point of `format-xacro`.
 
     :param argv: arguments (default: `sys.argv`)
+    :type argv: list[str] | None
     :returns: exit code: 0 ok, 1 `--check` would reformat a file, 2 a file could not be formatted
+    :rtype: int
     """
     parser = build_parser()
     args = parser.parse_args(argv)

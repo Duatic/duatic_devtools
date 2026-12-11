@@ -61,23 +61,20 @@ repos:
         files: \.(c|cc|cxx|cpp|frag|glsl|h|hpp|hxx|ih|ispc|ipp|java|js|m|proto|vert)$
 
   # Python hooks
-  - repo: https://github.com/asottile/pyupgrade
-    rev: v3.17.0
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
     hooks:
-    -   id: pyupgrade
-        args: [--py36-plus]
+      - id: ruff-check  # Replaces flake8 and pyupgrade
+        entry: ruff check --force-exclude  # NOTE: Overriden by duatic-ruff, which uses ruff.toml
+        args: [--fix]
+      - id: ruff-format  # Replaces black
+        entry: ruff format --force-exclude  # NOTE: Overriden by duatic-ruff, which uses ruff.toml
 
-  - repo: https://github.com/psf/black
-    rev: 24.8.0
+  - repo: https://github.com/jsh9/pydoclint
+    rev: 0.12.0
     hooks:
-      - id: black
-        entry: black --line-length=100
-
-  - repo: https://github.com/pycqa/flake8
-    rev: 7.1.1
-    hooks:
-    - id: flake8
-      args: ["--ignore=E501,W503,E203"]
+      - id: pydoclint
+        args: [--style=sphinx]
 
   # Shell script linting
   - repo: https://github.com/koalaman/shellcheck-precommit
@@ -98,7 +95,7 @@ repos:
     rev: v1.1.2
     hooks:
       - id: doc8
-        args: ['--max-line-length=100', '--ignore=D001']
+        args: ['--max-line-length=120', '--ignore=D001']
 
   # Spellcheck in comments and docs
   - repo: https://github.com/codespell-project/codespell
@@ -126,6 +123,7 @@ repos:
         language: python
         additional_dependencies: ['lxml>=5']
         files: \.xacro$
+        args: ['--max-line-length=120']
 
       # Ament hooks, which need a ROS installation to run
       - id: ament_cppcheck

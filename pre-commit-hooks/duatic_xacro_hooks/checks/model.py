@@ -73,6 +73,7 @@ class Param:
         """A value param without a default: a call has to set it.
 
         :returns: True for a value param (`a`) without a default (`a:=1`)
+        :rtype: bool
         """
         return self.kind == "value" and "=" not in self.raw
 
@@ -81,6 +82,7 @@ class Param:
         """A value param that takes the outer-scope value of the same name (`a:=^`, `a:=^|x`).
 
         :returns: True if the default starts with `^`
+        :rtype: bool
         """
         return self.kind == "value" and "=^" in self.raw
 
@@ -100,11 +102,15 @@ class MacroDef:
 
 
 def tag_name(el: Element) -> str | None:
-    """`xacro:macro` for tags with the prefix `xacro:` (xacro itself goes by the prefix, not by the
+    """Name of the tag of an element, comment or processing instruction.
+
+    `xacro:macro` for tags with the prefix `xacro:` (xacro itself goes by the prefix, not by the
     namespace URI), the plain local name otherwise, None for comments and processing instructions.
 
     :param el: an element, comment or processing instruction
+    :type el: Element
     :returns: the tag name, or None if it is not an element
+    :rtype: str | None
     """
     tag = el.tag
     if not isinstance(tag, str):
@@ -117,7 +123,9 @@ def elements(root: Element) -> list[Element]:
     """All elements below `root` (and `root`), without comments and processing instructions.
 
     :param root: the element
+    :type root: Element
     :returns: the elements, in document order
+    :rtype: list[Element]
     """
     return [el for el in root.iter() if tag_name(el)]
 
@@ -126,7 +134,9 @@ def children(el: Element) -> list[Element]:
     """The child elements of an element, without comments and processing instructions.
 
     :param el: the element
+    :type el: Element
     :returns: the children
+    :rtype: list[Element]
     """
     return [c for c in el if tag_name(c)]
 
@@ -135,7 +145,9 @@ def enclosing_macro(el: Element) -> Element | None:
     """The `xacro:macro` element that contains an element.
 
     :param el: the element
+    :type el: Element
     :returns: the macro, or None if it is not inside one
+    :rtype: Element | None
     """
     for anc in el.iterancestors():
         if tag_name(anc) == "xacro:macro":
@@ -144,14 +156,17 @@ def enclosing_macro(el: Element) -> Element | None:
 
 
 def has_unseen_code(macro: Element, registry: Registry) -> bool:
-    """Does a macro body run code that we cannot see: an unknown macro, a run-time call or an include?
+    """Whether a macro body runs code that we cannot see: an unknown macro, a run-time call or an include.
 
     xacro scopes dynamically: such code may read this macro's params and blocks by name, so a check
     that finds none of them used cannot be sure.
 
     :param macro: the `xacro:macro` element
+    :type macro: Element
     :param registry: macro definitions of all known files
+    :type registry: Registry
     :returns: True if the body calls an unknown macro, a macro chosen at run time, or includes a file
+    :rtype: bool
     """
     for call in elements(macro):
         tag = tag_name(call) or ""
@@ -175,7 +190,9 @@ def parse_params(params: str | None) -> list[Param]:
         [('a', 'value', True), ('b', 'value', False), ('c', 'block', False), ('d', 'multi', False)]
 
     :param params: value of the attribute (may be None)
+    :type params: str | None
     :returns: the params, in order
+    :rtype: list[Param]
     """
     result = []
     for raw in split_params(params):
@@ -191,7 +208,9 @@ def texts(el: Element) -> Iterator[str]:
     """Everything of an element that xacro evaluates: attribute values and text.
 
     :param el: the element
-    :returns: the attribute values and the non-blank text and tail
+    :type el: Element
+    :yields: the attribute values and the non-blank text and tail
+    :ytype: str
     """
     yield from el.attrib.values()
 

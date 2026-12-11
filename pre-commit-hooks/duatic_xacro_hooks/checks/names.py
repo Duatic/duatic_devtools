@@ -31,9 +31,9 @@ from typing import TYPE_CHECKING
 
 from duatic_xacro_hooks.checks.model import (
     Issue,
-    has_unseen_code,
     elements,
     enclosing_macro,
+    has_unseen_code,
     parse_params,
     tag_name,
     texts,
@@ -60,7 +60,9 @@ def extract_exprs(text: str) -> list[str]:
         ["'}' + x"]
 
     :param text: attribute value or text of an element
+    :type text: str
     :returns: the text of every expression
+    :rtype: list[str]
     """
     out: list[str] = []
     i = 0
@@ -97,8 +99,11 @@ def _free(node: ast.AST, bound: frozenset[str], out: set[str]) -> None:
     """Collect the names that an expression reads and does not bind itself.
 
     :param node: AST node of the expression
+    :type node: ast.AST
     :param bound: names bound by the enclosing comprehensions and lambdas
+    :type bound: frozenset[str]
     :param out: set that receives the free names
+    :type out: set[str]
     """
     if isinstance(node, ast.Name):
         if isinstance(node.ctx, ast.Load) and node.id not in bound:
@@ -111,9 +116,7 @@ def _free(node: ast.AST, bound: frozenset[str], out: set[str]) -> None:
             _free(d, bound, out)
         _free(node.body, bound | names, out)
     elif isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
-        stored = {
-            n.id for n in ast.walk(node) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)
-        }
+        stored = {n.id for n in ast.walk(node) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
         for child in ast.iter_child_nodes(node):
             _free(child, bound | stored, out)
     else:
@@ -132,7 +135,9 @@ def free_names(expr: str) -> set[str]:
         ['a', 'c']
 
     :param expr: a Python expression
+    :type expr: str
     :returns: the free names
+    :rtype: set[str]
     """
     try:
         tree = ast.parse(expr.strip(), mode="eval")
@@ -144,11 +149,14 @@ def free_names(expr: str) -> set[str]:
 
 
 def check_args(root: Element) -> list[Issue]:
-    """Where `xacro:arg` and `$(arg ...)` may be used (`arg-placement`): declarations at the top
-    of the file (only other args above them), substitutions not inside macros.
+    """Check where `xacro:arg` and `$(arg ...)` may be used (`arg-placement`).
+
+    Declarations go at the top of the file (only other args above them), substitutions not inside macros.
 
     :param root: root element of the file
+    :type root: Element
     :returns: the issues found
+    :rtype: list[Issue]
     """
     issues = []
     for el in elements(root):
@@ -165,9 +173,7 @@ def check_args(root: Element) -> list[Issue]:
                         f"xacro:arg inside {where}, declare it at top level",
                     )
                 )
-            elif any(
-                tag_name(s) != "xacro:arg" for s in el.itersiblings(preceding=True) if tag_name(s)
-            ):
+            elif any(tag_name(s) != "xacro:arg" for s in el.itersiblings(preceding=True) if tag_name(s)):
                 issues.append(
                     Issue(
                         el.sourceline,
@@ -197,8 +203,11 @@ def check_unused_params(root: Element, registry: Registry) -> list[Issue]:
     with `^` (`a:=^`) and the call does not set it. A macro that calls an unknown macro or includes a file is skipped.
 
     :param root: root element of the file
+    :type root: Element
     :param registry: macro definitions of all known files
+    :type registry: Registry
     :returns: the issues found
+    :rtype: list[Issue]
     """
     issues = []
     for macro in (el for el in elements(root) if tag_name(el) == "xacro:macro"):
@@ -218,9 +227,7 @@ def check_unused_params(root: Element, registry: Registry) -> list[Issue]:
             if not is_macro_call(tag):
                 continue
             for definition in registry.get(tag[len("xacro:") :], []):
-                used |= {
-                    p.name for p in definition.params if p.forwards and p.name not in call.attrib
-                }
+                used |= {p.name for p in definition.params if p.forwards and p.name not in call.attrib}
 
         for p in parse_params(macro.get("params")):
             if p.kind == "value" and p.name not in used:

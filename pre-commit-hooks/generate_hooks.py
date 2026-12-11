@@ -22,8 +22,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 
-"""Generate '.pre-commit-hooks.yaml' from '.pre-commit-config.yaml'
-"""
+"""Generate '.pre-commit-hooks.yaml' from '.pre-commit-config.yaml'."""
 
 from __future__ import annotations
 
@@ -58,7 +57,7 @@ HEADER = """\
 #   - repo: https://github.com/duatic/duatic_devtools
 #     rev: <tag>
 #     hooks:
-#       - id: black
+#       - id: ruff-format
 #       - id: codespell
 #         args: [--ignore-words-list=foo]
 """
@@ -68,9 +67,7 @@ HEADER = """\
 # string by itself where a block is not possible (trailing spaces, tabs, non-ASCII, ...).
 yaml.add_representer(
     str,
-    lambda dumper, text: dumper.represent_scalar(
-        "tag:yaml.org,2002:str", text, style="|" if "\n" in text else None
-    ),
+    lambda dumper, text: dumper.represent_scalar("tag:yaml.org,2002:str", text, style="|" if "\n" in text else None),
     Dumper=yaml.SafeDumper,
 )
 
@@ -90,6 +87,7 @@ def use_packaged_clang_format(hook: Hook) -> None:
     copies ours (of the same revision as the hook) into the consumer's repository root first.
 
     :param hook: the hook to change in place
+    :type hook: Hook
     """
     hook["entry"] = "duatic-clang-format --install-style-file"
 
@@ -101,14 +99,46 @@ def use_packaged_clang_format(hook: Hook) -> None:
     hook["files"] = rf"({hook['files']})|^\.clang-format$|^\.pre-commit-config\.yaml$"
 
 
+def use_packaged_ruff(hook: Hook) -> None:
+    """Turn the ruff-check hook into our wrapper, which installs our ``ruff.toml``.
+
+    The upstream hook would read the ruff config of the consumer's repository. The wrapper copies
+    ours (of the same revision as the hook) into the consumer's repository root first.
+
+    :param hook: the hook to change in place
+    :type hook: Hook
+    """
+    hook["entry"] = "duatic-ruff check --install-config-file"
+
+    # Also run on the files that decide the rules, to install or restore the config
+    hook.pop("types_or", None)  # Remove to avoid config files to be removed
+    hook["files"] = r"(\.(py|pyi|ipynb)$)|^ruff\.toml$|^\.pre-commit-config\.yaml$"
+
+
+def use_packaged_ruff_format(hook: Hook) -> None:
+    """Turn the ruff-format hook into our wrapper, so that it formats with our ``ruff.toml``.
+
+    The ruff-check hook installs the file, so this one only uses the packaged copy.
+
+    :param hook: the hook to change in place
+    :type hook: Hook
+    """
+    hook["entry"] = "duatic-ruff format"
+
+
 def remote_hook(hook: Hook, repo: str, rev: str, store: Store) -> Hook:
     """Upstream definition of the hook, overridden by what the configuration sets.
 
     :param hook: the hook as configured in .pre-commit-config.yaml
+    :type hook: Hook
     :param repo: URL of the repository that provides the hook
+    :type repo: str
     :param rev: tag or revision of the repository
+    :type rev: str
     :param store: pre-commit's cache, used to clone the repository
+    :type store: Store
     :returns: the hook as it is written to .pre-commit-hooks.yaml
+    :rtype: Hook
     """
     manifest = Path(store.clone(repo, rev)) / ".pre-commit-hooks.yaml"
     upstream = next(h for h in yaml.safe_load(manifest.read_text()) if h["id"] == hook["id"])
@@ -141,6 +171,10 @@ def remote_hook(hook: Hook, repo: str, rev: str, store: Store) -> Hook:
 
     if out["id"] == "clang-format":
         use_packaged_clang_format(out)
+    elif out["id"] == "ruff-check":
+        use_packaged_ruff(out)
+    elif out["id"] == "ruff-format":
+        use_packaged_ruff_format(out)
     return out
 
 
@@ -150,7 +184,9 @@ def source_tree_command(entry: str) -> tuple[str, list[str]] | None:
     Our own hooks run as ``env PYTHONPATH=<dir> python -m <module> <args>``.
 
     :param entry: ``entry`` of the hook
+    :type entry: str
     :returns: the module and the arguments, or None for any other entry
+    :rtype: tuple[str, list[str]] | None
     """
     words = shlex.split(entry)
     if len(words) < 5 or words[0] != "env" or not words[1].startswith("PYTHONPATH="):
@@ -164,8 +200,11 @@ def local_hook(hook: Hook, scripts: dict[str, str]) -> Hook:
     """Local hooks are exported as they are; our own console scripts become python hooks.
 
     :param hook: the hook as configured in .pre-commit-config.yaml
+    :type hook: Hook
     :param scripts: console scripts that this repository installs, as ``name: "module:function"``
+    :type scripts: dict[str, str]
     :returns: the hook as it is written to .pre-commit-hooks.yaml
+    :rtype: Hook
     """
     out: Hook = dict(hook)
 
@@ -186,6 +225,7 @@ def build_manifest() -> list[Hook]:
     """All hooks of the configuration, in the format of a .pre-commit-hooks.yaml.
 
     :returns: the hooks, in the order of the configuration
+    :rtype: list[Hook]
     """
     config = yaml.safe_load((ROOT / ".pre-commit-config.yaml").read_text())
     store = Store()
