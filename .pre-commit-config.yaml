@@ -70,6 +70,12 @@ repos:
       - id: ruff-format  # Replaces black
         entry: ruff format --force-exclude  # NOTE: Overriden by duatic-ruff, which uses ruff.toml
 
+  - repo: https://github.com/jsh9/pydoclint
+    rev: 0.12.0
+    hooks:
+      - id: pydoclint
+        args: [--style=sphinx]
+
   # Shell script linting
   - repo: https://github.com/koalaman/shellcheck-precommit
     rev: v0.11.0

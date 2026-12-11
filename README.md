@@ -61,6 +61,7 @@ repos:
       - id: debug-statements
       - id: ruff-check  # replaces flake8 and pyupgrade
       - id: ruff-format  # replaces black
+      - id: pydoclint  # Sphinx docstring sections
       - id: doc8
       # C++ and CMake (the ament hooks need a ROS installation and run on commit only)
       - id: clang-format

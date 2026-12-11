@@ -19,6 +19,8 @@
 # ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
 # TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
 # HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+# NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+# POSSIBILITY OF SUCH DAMAGE.
 
 """Run clang-format with the ``.clang-format`` of this repository's revision.
 
@@ -49,6 +51,7 @@ def packaged_style() -> Path:
     """Locate the ``.clang-format`` that was installed together with this package.
 
     :returns: path of the installed file, which is the one of the hook's revision
+    :rtype: Path
     """
     dist = distribution("duatic-devtools-hooks")
     entry = next(p for p in dist.files or [] if p.name == STYLE)
@@ -64,6 +67,7 @@ def main() -> int:
 
     :returns: the exit code of clang-format, or 1 if the style was installed or changed, so that
         the user stages it; 2 if clang-format cannot be run (nothing is installed then)
+    :rtype: int
     """
     # The hook environment should provide clang-format
     if shutil.which("clang-format") is None:

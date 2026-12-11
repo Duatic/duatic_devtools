@@ -1,6 +1,6 @@
 # Duatic Python lint configuration, shared by all repositories.
 #
-# The `ruff` hook of duatic_devtools installs this config into the root of the repository
+# The `ruff` hooks of duatic_devtools installs this config into the root of the repository
 # and always lints with it, so nested configs (ruff.toml, setup.cfg, .flake8, ...) are ignored,
 # on purpose, to enforce one common style.
 # To change the rules, edit this file in duatic_devtools, not in the consuming repository.
@@ -39,7 +39,7 @@ convention = "pep257"
 
 [lint.per-file-ignores]
 "__init__.py" = ["F401", "F403"]  # Re-exports, star imports
-"test_*.py" = [
+"{**/test/**/*.py,**/tests/**/*.py}" = [
   "D",  # pydocstyle skips these files by default
   "ANN",  # fixtures and tests need no type hints
 ]
